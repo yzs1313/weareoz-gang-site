@@ -1,0 +1,329 @@
+﻿<%- include('partials/header') %>
+
+<section class="section admin-page">
+  <div class="container">
+    <div class="section-head row admin-head">
+      <div>
+        <p class="eyebrow">الإدارة</p>
+        <h2 class="section-title">لوحة <span class="accent">التحكم</span></h2>
+        <p class="section-desc">من هنا تقدر تعدل معلومات العصابة، تضيف أعضاء، وتضبط البثوث والصور.</p>
+      </div>
+      <div class="admin-user">
+        <img src="<%= user.avatar %>" class="user-avatar lg" alt="avatar" />
+        <div>
+          <div class="admin-user-name"><%= user.username %></div>
+          <div class="muted small-text">مسجل كأدمن</div>
+        </div>
+      </div>
+    </div>
+
+    <% if (q.saved || q.member_added || q.member_saved || q.member_deleted || q.photo_added || q.photo_deleted || q.stream_added || q.stream_saved || q.stream_deleted) { %>
+      <div class="notice success">تم الحفظ بنجاح.</div>
+    <% } %>
+
+    <div class="admin-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>إعدادات الموقع</h3>
+          <p>المعلومات اللي تظهر في الصفحة الرئيسية.</p>
+        </div>
+        <form action="/admin/settings" method="post" class="form">
+          <div class="form-row">
+            <label>اسم العصابة
+              <input type="text" name="gang_name" value="<%= settings.gang_name || '' %>" />
+            </label>
+            <label>التاق
+              <input type="text" name="gang_tag" value="<%= settings.gang_tag || '' %>" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>عنوان الهيرو
+              <input type="text" name="hero_title" value="<%= settings.hero_title || '' %>" />
+            </label>
+            <label>السطر تحت العنوان
+              <input type="text" name="hero_subtitle" value="<%= settings.hero_subtitle || '' %>" />
+            </label>
+          </div>
+          <label>اسم السيرفر
+            <input type="text" name="server_name" value="<%= settings.server_name || '' %>" />
+          </label>
+          <label>نبذة عن العصابة (عربي)
+            <textarea name="about" rows="4"><%= settings.about || '' %></textarea>
+          </label>
+          <label>About (English)
+            <textarea name="about_en" rows="4" dir="ltr"><%= settings.about_en || '' %></textarea>
+          </label>
+          <label>السطر تحت العنوان (English)
+            <input type="text" name="hero_subtitle_en" dir="ltr" value="<%= settings.hero_subtitle_en || '' %>" />
+          </label>
+          <label>رابط دعوة الدسكورد (اختياري)
+            <input type="url" name="discord_invite" value="<%= settings.discord_invite || '' %>" placeholder="https://discord.gg/..." />
+          </label>
+          <button class="btn btn-primary" type="submit">حفظ الإعدادات</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>إضافة عضو</h3>
+          <p>أضف شخصية مع الصورة وحساب Kick.</p>
+        </div>
+        <form action="/admin/members" method="post" enctype="multipart/form-data" class="form">
+          <div class="form-row">
+            <label>الاسم (صاحب الشخصية)
+              <input type="text" name="name" required placeholder="مثال: Abu Ali" />
+            </label>
+            <label>اسم الشخصية
+              <input type="text" name="character_name" required placeholder="مثال: OL-OZ | Wolf" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>حساب Kick (يوزر فقط)
+              <input type="text" name="kick" placeholder="مثال: username" />
+            </label>
+            <label>حساب دسكورد (اختياري)
+              <input type="text" name="discord" placeholder="مثال: name#0000 أو username" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>الرتبة
+              <select name="rank">
+                <option value="leader">Leader (ليدر)</option>
+                <option value="co-leader">Co-Leader (كو ليدر)</option>
+                <option value="manager">Manager (منجر)</option>
+                <option value="member" selected>Member (ممبر)</option>
+              </select>
+            </label>
+            <label>الترتيب
+              <input type="number" name="sort_order" value="0" />
+            </label>
+          </div>
+          <label>صورة الشخصية
+            <input type="file" name="image" accept="image/*" />
+          </label>
+          <label>نبذة قصيرة (اختياري)
+            <input type="text" name="bio" placeholder="مثال: القائد / shooter" />
+          </label>
+          <button class="btn btn-primary" type="submit">إضافة العضو</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:24px;">
+      <div class="panel-head">
+        <h3>الأعضاء الحاليين</h3>
+        <p>تعديل أو حذف الأعضاء.</p>
+      </div>
+      <% if (members.length === 0) { %>
+        <p class="muted">ما فيه أعضاء مضافين.</p>
+      <% } else { %>
+        <div class="admin-members-list">
+          <% members.forEach(function(m) { %>
+            <details class="admin-member-item">
+              <summary class="admin-member-summary">
+                <div class="admin-member-left">
+                  <% if (m.image) { %><img src="<%= m.image %>" class="thumb" alt=""><% } else { %><div class="thumb placeholder-thumb"><%= (m.character_name||'?').charAt(0) %></div><% } %>
+                  <div>
+                    <div class="admin-member-name"><%= m.character_name %> <span class="rank-pill rank-pill-<%= String(m.rank||'member').replace(/[^a-z]/g,'') %>"><%= m.rank || 'member' %></span></div>
+                    <div class="muted small-text"><%= m.name %> <% if (m.kick) { %>• kick: <%= m.kick %><% } %></div>
+                  </div>
+                </div>
+                <span class="muted small-text">تعديل ▾</span>
+              </summary>
+              <div class="admin-member-edit">
+                <form action="/admin/members/<%= m.id %>/edit" method="post" enctype="multipart/form-data" class="form">
+                  <div class="form-row">
+                    <label>الاسم
+                      <input type="text" name="name" value="<%= m.name %>" required />
+                    </label>
+                    <label>اسم الشخصية
+                      <input type="text" name="character_name" value="<%= m.character_name %>" required />
+                    </label>
+                  </div>
+                  <div class="form-row">
+                    <label>Kick
+                      <input type="text" name="kick" value="<%= m.kick || '' %>" />
+                    </label>
+                    <label>Discord
+                      <input type="text" name="discord" value="<%= m.discord || '' %>" />
+                    </label>
+                  </div>
+                  <div class="form-row">
+                    <label>الرتبة
+                      <select name="rank">
+                        <option value="leader" <%= m.rank==='leader'?'selected':'' %>>Leader (ليدر)</option>
+                        <option value="co-leader" <%= (m.rank==='co-leader'||m.rank==='coleader')?'selected':'' %>>Co-Leader (كو ليدر)</option>
+                        <option value="manager" <%= m.rank==='manager'?'selected':'' %>>Manager (منجر)</option>
+                        <option value="member" <%= (!m.rank||m.rank==='member')?'selected':'' %>>Member (ممبر)</option>
+                      </select>
+                    </label>
+                    <label>الترتيب
+                      <input type="number" name="sort_order" value="<%= m.sort_order || 0 %>" />
+                    </label>
+                  </div>
+                  <label>تغيير الصورة
+                    <input type="file" name="image" accept="image/*" />
+                  </label>
+                  <label>نبذة
+                    <input type="text" name="bio" value="<%= m.bio || '' %>" />
+                  </label>
+                  <div class="form-actions">
+                    <button class="btn btn-primary small" type="submit">حفظ التعديل</button>
+                  </div>
+                </form>
+                <form action="/admin/members/<%= m.id %>/delete" method="post" onsubmit="return confirm('متأكد تبي تحذف هذا العضو؟');" class="inline-delete">
+                  <button class="btn btn-danger small" type="submit">حذف العضو</button>
+                </form>
+              </div>
+            </details>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="admin-grid" style="margin-top:24px;">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>إضافة بث (Kick)</h3>
+          <p>أضف حساب الستريمر ليظهر في قائمة البثوث.</p>
+        </div>
+        <form action="/admin/streams" method="post" enctype="multipart/form-data" class="form">
+          <div class="form-row">
+            <label>اسم الستريمر / الاسم المعروض
+              <input type="text" name="name" required placeholder="مثال: Wolf" />
+            </label>
+            <label>يوزر Kick (بدون رابط)
+              <input type="text" name="kick_username" required placeholder="مثال: oloz_wolf" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>الترتيب
+              <input type="number" name="sort_order" value="0" />
+            </label>
+            <label>صورة/بانر (اختياري)
+              <input type="file" name="image" accept="image/*" />
+            </label>
+          </div>
+          <button class="btn btn-primary" type="submit">إضافة البث</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>البثوث الحالية</h3>
+          <p>تعديل أو حذف حسابات البث.</p>
+        </div>
+        <% if (!streams || streams.length === 0) { %>
+          <p class="muted">ما فيه بثوث مضافة.</p>
+        <% } else { %>
+          <div class="admin-members-list">
+            <% streams.forEach(function(s) { %>
+              <details class="admin-member-item">
+                <summary class="admin-member-summary">
+                  <div class="admin-member-left">
+                    <% if (s.image) { %><img src="<%= s.image %>" class="thumb" alt=""><% } else { %><div class="thumb placeholder-thumb">▶</div><% } %>
+                    <div>
+                      <div class="admin-member-name"><%= s.name %></div>
+                      <div class="muted small-text">kick.com/<%= s.kick_username %></div>
+                    </div>
+                  </div>
+                  <span class="muted small-text">تعديل ▾</span>
+                </summary>
+                <div class="admin-member-edit">
+                  <form action="/admin/streams/<%= s.id %>/edit" method="post" enctype="multipart/form-data" class="form">
+                    <div class="form-row">
+                      <label>الاسم المعروض
+                        <input type="text" name="name" value="<%= s.name %>" required />
+                      </label>
+                      <label>يوزر Kick
+                        <input type="text" name="kick_username" value="<%= s.kick_username %>" required />
+                      </label>
+                    </div>
+                    <div class="form-row">
+                      <label>الترتيب
+                        <input type="number" name="sort_order" value="<%= s.sort_order || 0 %>" />
+                      </label>
+                      <label>تغيير الصورة
+                        <input type="file" name="image" accept="image/*" />
+                      </label>
+                    </div>
+                    <div class="form-actions">
+                      <button class="btn btn-primary small" type="submit">حفظ التعديل</button>
+                    </div>
+                  </form>
+                  <form action="/admin/streams/<%= s.id %>/delete" method="post" onsubmit="return confirm('حذف هذا البث؟');" class="inline-delete">
+                    <button class="btn btn-danger small" type="submit">حذف</button>
+                  </form>
+                </div>
+              </details>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="admin-grid" style="margin-top:24px;">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>إضافة صورة للمعرض</h3>
+          <p>انزل أفضل لقطات العصابة.</p>
+        </div>
+        <form action="/admin/gallery" method="post" enctype="multipart/form-data" class="form">
+          <label>عنوان الصورة (اختياري)
+            <input type="text" name="title" placeholder="مثال: لقطة من الاكشن" />
+          </label>
+          <div class="form-row">
+            <label>الترتيب
+              <input type="number" name="sort_order" value="0" />
+            </label>
+            <label>الصورة
+              <input type="file" name="image" accept="image/*" required />
+            </label>
+          </div>
+          <button class="btn btn-primary" type="submit">رفع الصورة</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>صور المعرض</h3>
+          <p>حذف الصور الموجودة.</p>
+        </div>
+        <% if (gallery.length === 0) { %>
+          <p class="muted">ما فيه صور.</p>
+        <% } else { %>
+          <div class="admin-gallery-grid">
+            <% gallery.forEach(function(g) { %>
+              <div class="admin-gallery-item">
+                <img src="<%= g.image %>" alt="<%= g.title || '' %>" />
+                <div class="admin-gallery-meta">
+                  <span class="small-text"><%= g.title || 'بدون عنوان' %></span>
+                  <form action="/admin/gallery/<%= g.id %>/delete" method="post" onsubmit="return confirm('حذف الصورة؟');">
+                    <button type="submit" class="btn btn-danger tiny">حذف</button>
+                  </form>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:24px;">
+      <div class="panel-head">
+        <h3>ملاحظة مهمة بخصوص تسجيل الدخول</h3>
+        <p>عشان تسجيل دخول الدسكورد يشتغل، لازم تعبّي ملف <code>.env</code> بالقيم الصحيحة:</p>
+      </div>
+      <ul class="notes-list">
+        <li><code>DISCORD_CLIENT_ID</code> و <code>DISCORD_CLIENT_SECRET</code> من Discord Developer Portal.</li>
+        <li><code>DISCORD_REDIRECT_URI</code> لازم يطابق اللي في البورتال (مثال: <code>http://localhost:4000/auth/discord/callback</code>).</li>
+        <li><code>DISCORD_GUILD_ID</code> = آيدي سيرفر الدسكورد.</li>
+        <li><code>DISCORD_REQUIRED_ROLE_ID</code> = الرتبة المطلوبة للدخول.</li>
+        <li><code>DISCORD_ADMIN_ROLE_ID</code> = رتبة الأدمن للوحة التحكم (لو نفسها خليها نفس القيمة).</li>
+        <li>يفضل تضيف بوت للسيرفر وتعطيه <code>DISCORD_BOT_TOKEN</code> عشان التحقق من الرتب يكون مضمون.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

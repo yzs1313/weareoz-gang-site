@@ -1,4 +1,4 @@
-﻿require('dotenv').config();
+require('dotenv').config();
 
 const required = [
   'DISCORD_CLIENT_ID',

@@ -1,4 +1,4 @@
-﻿const { getConfig } = require('./config');
+const { getConfig } = require('./config');
 
 function makeAuthorizeUrl(state) {
   const c = getConfig();

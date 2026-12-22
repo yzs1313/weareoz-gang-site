@@ -1,4 +1,4 @@
-﻿# OL-OZ Gang Website (FiveM)
+# OL-OZ Gang Website (FiveM)
 
 موقع عصابة FiveM بتصميم بنفسجي/أسود.
 

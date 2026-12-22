@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 .env
 .env.local
 .env.production
@@ -12,3 +12,4 @@ public/uploads/*
 .vercel
 _test_*.js
 _fix_*.js
+.vercel

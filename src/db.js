@@ -65,7 +65,7 @@ async function initDb() {
   const defaults = [
     ['gang_name', process.env.GANG_NAME || '#WeAreOz'],
     ['gang_tag', '#WeAreOz'],
-    ['about', 'عصابة OL-OZ في سيرفر فايف إم. نخوض المتعة والهيبة بأسلوبنا الخاص ونثبت اسمنا في المدينة.'],
+    ['about', 'عصابة #WeAreOz في سيرفر فايف إم. نخوض المتعة والهيبة بأسلوبنا الخاص ونثبت اسمنا في المدينة.'],
     ['about_en', '#WeAreOz is a FiveM gang. We bring power, loyalty, and style to the city and make our name known.'],
     ['hero_title', '#WeAreOz'],
     ['hero_subtitle', 'القوة • الولاء • الهيبة'],
@@ -76,6 +76,7 @@ async function initDb() {
   for (const [key, value] of defaults) {
     await run('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)', [key, value]);
   }
+  await run(`UPDATE settings SET value = REPLACE(value, 'OL-OZ', '#WeAreOz') WHERE key IN ('about', 'about_en', 'gang_name', 'gang_tag', 'hero_title') AND value LIKE '%OL-OZ%'`);
 }
 
 async function getSettings() {

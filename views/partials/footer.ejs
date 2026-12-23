@@ -3,16 +3,16 @@
     <div class="container footer-inner">
       <div>
         <div class="footer-brand"><%= settings.gang_name || '#WeAreOz' %></div>
-        <p class="muted"><%= settings.gang_name || '#WeAreOz' %> - FiveM</p>
+        <p class="muted"><%= settings.gang_name || '#WeAreOz' %> - Outlaw</p>
       </div>
       <div class="footer-links">
         <% if (settings.discord_invite) { %>
-          <a class="btn btn-ghost small" href="<%= settings.discord_invite %>" target="_blank" rel="noopener">Discord</a>
+          <a href="<%= settings.discord_invite %>" target="_blank" rel="noopener" class="footer-link">Social</a>
         <% } %>
       </div>
     </div>
     <div class="container footer-bottom">
-      <span>© <%= new Date().getFullYear() %> <%= settings.gang_name || '#WeAreOz' %>. <%= t.footer_rights %></span>
+      <span>? <%= new Date().getFullYear() %> <%= settings.gang_name || '#WeAreOz' %>. <%= t.footer_rights %></span>
       <span class="muted"><%= t.footer_made %></span>
     </div>
   </footer>

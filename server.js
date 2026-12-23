@@ -8,9 +8,8 @@ const SqliteStore = SqliteStoreFactory(session);
 const sqlite3 = require('sqlite3');
 const multer = require('multer');
 
-const { getConfig, discordConfigured, missingDiscordKeys } = require('./src/config');
-const { initDb, all, get, run, getSettings, setSetting, DB_PATH, DATA_DIR } = require('./src/db');
-const { makeAuthorizeUrl, exchangeCode, getDiscordUser, getGuildMember, hasRole, avatarUrl } = require('./src/discord');
+const { getConfig } = require('./src/config');
+const { initDb, all, get, run, getSettings, setSetting } = require('./src/db');
 
 const app = express();
 const config = getConfig();
@@ -19,6 +18,7 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+
 const UPLOAD_DIR = process.env.VERCEL ? path.join('/tmp', 'uploads') : path.join(__dirname, 'public', 'uploads');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 app.use('/public', express.static(path.join(__dirname, 'public')));
@@ -49,37 +49,37 @@ const upload = multer({
   limits: { fileSize: 8 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (/^image\/(png|jpe?g|webp|gif)$/i.test(file.mimetype)) cb(null, true);
-    else cb(new Error('يسمح فقط برفع الصور'));
+    else cb(new Error('\u064A\u0633\u0645\u062D \u0628\u0631\u0641\u0639 \u0635\u0648\u0631 \u0641\u0642\u0637 (png, jpg, webp, gif).'));
   }
 });
 
 const I18N = {
   ar: {
     lang: 'ar', dir: 'rtl', label: 'AR', switchTo: 'en', switchLabel: 'EN',
-    nav_about: 'عن العصابة', nav_members: 'الأعضاء', nav_streams: 'البثوث', nav_gallery: 'أفضل الصور', nav_admin: 'لوحة التحكم',
-    login: 'دخول بالدسكورد', logout: 'خروج',
-    hero_eyebrow: '• عصابة رسمية', hero_members: 'الأعضاء', hero_gallery: 'أفضل الصور', hero_streams: 'البثوث',
-    scroll: 'اسحب للأسفل',
-    about_eyebrow: 'من نحن', about_title: 'عن', about_desc_fallback: '',
-    about_c1_t: 'الهيبة', about_c1_d: 'نفرض حضورنا في المدينة بأسلوب نظيف واحترافي.',
-    about_c2_t: 'الولاء', about_c2_d: 'العصابة عائلة وحدة، نوقف مع بعض في كل موقف.',
-    about_c3_t: 'الاحتراف', about_c3_d: 'تنظيم عالي ولعب نظيف يخلي اسمنا دايم فوق.',
-    members_eyebrow: 'الطاقم', members_title: 'أعضاء', members_title2: 'العصابة', members_desc: 'تعرف على شخصيات العصابة وحساباتهم ورتبهم.',
-    members_empty_t: 'لا يوجد أعضاء بعد', members_empty_d: 'سيتم إضافة الأعضاء قريباً من لوحة التحكم.',
-    streams_eyebrow: 'لايف', streams_title: 'بثوث', streams_title2: 'العصابة', streams_desc: 'تابع ستريمرز العصابة على Kick. اضغط على أي بطاقة لفتح البث.',
-    streams_empty_t: 'ما فيه بثوث مضافة', streams_empty_d: 'أضف حسابات الستريمرز من لوحة التحكم.',
-    watch: 'شاهد البث',
-    gallery_eyebrow: 'اللحظات', gallery_title: 'أفضل', gallery_title2: 'الصور', gallery_desc: 'لقطات من أجواء العصابة داخل السيرفر.',
-    gallery_empty_t: 'ما فيه صور حالياً', gallery_empty_d: 'صور العصابة بتنزل هنا من لوحة التحكم.',
-    footer_made: 'صُنع للفخامة', footer_rights: 'كل الحقوق محفوظة.',
-    rank_leader: 'ليدر', rank_coleader: 'كو ليدر', rank_manager: 'منجر', rank_member: 'ممبر',
-    role_label: 'الرتبة'
+    nav_about: '\u0639\u0646 \u0627\u0644\u0639\u0635\u0627\u0628\u0629', nav_members: '\u0627\u0644\u0623\u0639\u0636\u0627\u0621', nav_streams: '\u0627\u0644\u0628\u062B\u0648\u062B', nav_gallery: '\u0623\u0641\u0636\u0644 \u0627\u0644\u0635\u0648\u0631', nav_admin: '\u0644\u0648\u062D\u0629 \u0627\u0644\u0623\u062F\u0645\u0646',
+    login: '\u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u062F\u0645\u0646', logout: '\u062E\u0631\u0648\u062C',
+    hero_eyebrow: '\u2022 OUTLAW GANG \u2022', hero_members: '\u0627\u0644\u0623\u0639\u0636\u0627\u0621', hero_gallery: '\u0623\u0641\u0636\u0644 \u0627\u0644\u0635\u0648\u0631', hero_streams: '\u0627\u0644\u0628\u062B\u0648\u062B',
+    scroll: '\u0627\u0633\u062D\u0628 \u0644\u0644\u0623\u0633\u0641\u0644',
+    about_eyebrow: '\u0645\u0646 \u0646\u062D\u0646', about_title: '\u0639\u0646',
+    about_c1_t: '\u0627\u0644\u0647\u064A\u0628\u0629', about_c1_d: '\u0646\u0641\u0631\u0636 \u062D\u0636\u0648\u0631\u0646\u0627 \u0641\u064A \u0627\u0644\u0645\u062F\u064A\u0646\u0629 \u0628\u0623\u0633\u0644\u0648\u0628 \u0646\u0638\u064A\u0641 \u0648\u0627\u062D\u062A\u0631\u0627\u0641\u064A.',
+    about_c2_t: '\u0627\u0644\u0648\u0644\u0627\u0621', about_c2_d: '\u0627\u0644\u0639\u0635\u0627\u0628\u0629 \u0639\u0627\u0626\u0644\u0629 \u0648\u062D\u062F\u0629\u060C \u0646\u0648\u0642\u0641 \u0645\u0639 \u0628\u0639\u0636 \u0641\u064A \u0643\u0644 \u0645\u0648\u0642\u0641.',
+    about_c3_t: '\u0627\u0644\u0627\u062D\u062A\u0631\u0627\u0641', about_c3_d: '\u062A\u0646\u0638\u064A\u0645 \u0639\u0627\u0644\u064A \u0648\u0644\u0639\u0628 \u0646\u0638\u064A\u0641 \u064A\u062E\u0644\u064A \u0627\u0633\u0645\u0646\u0627 \u062F\u0627\u064A\u0645 \u0641\u0648\u0642.',
+    members_eyebrow: '\u0627\u0644\u0637\u0627\u0642\u0645', members_title: '\u0623\u0639\u0636\u0627\u0621', members_title2: '\u0627\u0644\u0639\u0635\u0627\u0628\u0629', members_desc: '\u062A\u0639\u0631\u0641 \u0639\u0644\u0649 \u0634\u062E\u0635\u064A\u0627\u062A \u0627\u0644\u0639\u0635\u0627\u0628\u0629 \u0648\u062D\u0633\u0627\u0628\u0627\u062A\u0647\u0645 \u0648\u0631\u062A\u0628\u0647\u0645.',
+    members_empty_t: '\u0644\u0627 \u064A\u0648\u062C\u062F \u0623\u0639\u0636\u0627\u0621 \u0628\u0639\u062F', members_empty_d: '\u0633\u064A\u062A\u0645 \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0623\u0639\u0636\u0627\u0621 \u0642\u0631\u064A\u0628\u0627\u064B \u0645\u0646 \u0644\u0648\u062D\u0629 \u0627\u0644\u0623\u062F\u0645\u0646.',
+    streams_eyebrow: '\u0644\u0627\u064A\u0641', streams_title: '\u0628\u062B\u0648\u062B', streams_title2: '\u0627\u0644\u0639\u0635\u0627\u0628\u0629', streams_desc: '\u062A\u0627\u0628\u0639 \u0633\u062A\u0631\u064A\u0645\u0631\u0632 \u0627\u0644\u0639\u0635\u0627\u0628\u0629 \u0639\u0644\u0649 Kick. \u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u0628\u0637\u0627\u0642\u0629 \u0644\u0641\u062A\u062D \u0627\u0644\u0628\u062B.',
+    streams_empty_t: '\u0645\u0627 \u0641\u064A\u0647 \u0628\u062B\u0648\u062B \u0645\u0636\u0627\u0641\u0629', streams_empty_d: '\u0623\u0636\u0641 \u062D\u0633\u0627\u0628\u0627\u062A \u0627\u0644\u0633\u062A\u0631\u064A\u0645\u0631\u0632 \u0645\u0646 \u0644\u0648\u062D\u0629 \u0627\u0644\u0623\u062F\u0645\u0646.',
+    watch: '\u0634\u0627\u0647\u062F \u0627\u0644\u0628\u062B',
+    gallery_eyebrow: '\u0627\u0644\u0644\u0642\u0637\u0627\u062A', gallery_title: '\u0623\u0641\u0636\u0644', gallery_title2: '\u0627\u0644\u0635\u0648\u0631', gallery_desc: '\u0644\u0642\u0637\u0627\u062A \u0645\u0646 \u0623\u062C\u0648\u0627\u0621 \u0627\u0644\u0639\u0635\u0627\u0628\u0629 \u062F\u0627\u062E\u0644 \u0627\u0644\u0633\u064A\u0631\u0641\u0631.',
+    gallery_empty_t: '\u0645\u0627 \u0641\u064A\u0647 \u0635\u0648\u0631 \u062D\u0627\u0644\u064A\u0627\u064B', gallery_empty_d: '\u0635\u0648\u0631 \u0627\u0644\u0639\u0635\u0627\u0628\u0629 \u0628\u062A\u0646\u0632\u0644 \u0647\u0646\u0627 \u0645\u0646 \u0644\u0648\u062D\u0629 \u0627\u0644\u0623\u062F\u0645\u0646.',
+    footer_made: '\u0635\u0646\u0639 \u0644\u0644\u0641\u062E\u0627\u0645\u0629', footer_rights: '\u0643\u0644 \u0627\u0644\u062D\u0642\u0648\u0642 \u0645\u062D\u0641\u0648\u0638\u0629.',
+    rank_leader: '\u0644\u064A\u062F\u0631', rank_coleader: '\u0643\u0648 \u0644\u064A\u062F\u0631', rank_manager: '\u0645\u0646\u062C\u0631', rank_member: '\u0645\u0645\u0628\u0631',
+    role_label: '\u0627\u0644\u0631\u062A\u0628\u0629'
   },
   en: {
     lang: 'en', dir: 'ltr', label: 'EN', switchTo: 'ar', switchLabel: 'AR',
     nav_about: 'About', nav_members: 'Members', nav_streams: 'Streams', nav_gallery: 'Gallery', nav_admin: 'Admin',
-    login: 'Login with Discord', logout: 'Logout',
-    hero_eyebrow: '• OFFICIAL GANG', hero_members: 'Members', hero_gallery: 'Shots', hero_streams: 'Streams',
+    login: 'Admin Login', logout: 'Logout',
+    hero_eyebrow: '\u2022 OUTLAW GANG \u2022', hero_members: 'Members', hero_gallery: 'Shots', hero_streams: 'Streams',
     scroll: 'Scroll down',
     about_eyebrow: 'WHO WE ARE', about_title: 'About',
     about_c1_t: 'Prestige', about_c1_d: 'We make our presence known in the city with a clean, professional style.',
@@ -101,7 +101,6 @@ const I18N = {
 function attachUser(req, res, next) {
   res.locals.user = req.session.user || null;
   res.locals.isAdmin = !!(req.session.user && req.session.user.isAdmin);
-  res.locals.discordConfigured = discordConfigured();
   const lang = req.session.lang === 'en' ? 'en' : 'ar';
   req.lang = lang;
   res.locals.lang = lang;
@@ -142,7 +141,7 @@ app.use(injectSettings);
 
 function requireAdmin(req, res, next) {
   if (req.session.user && req.session.user.isAdmin) return next();
-  return res.status(403).render('error', { title: 'غير مصرح', message: 'تحتاج تسجيل دخول بحساب دسكورد يملك الرتبة المطلوبة.' });
+  return res.redirect('/admin/login');
 }
 
 function rankWeight(rank) {
@@ -172,52 +171,18 @@ app.get('/', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-app.get('/login', (req, res) => {
-  if (!discordConfigured()) {
-    return res.status(400).render('error', {
-      title: 'الإعداد مطلوب',
-      message: 'لم يتم إعداد Discord OAuth بعد. القيم الناقصة في .env: ' + missingDiscordKeys().join(', ') + '. بعد تعبئتها أعد تشغيل الموقع.'
-    });
-  }
-  const state = crypto.randomBytes(16).toString('hex');
-  req.session.oauthState = state;
-  res.redirect(makeAuthorizeUrl(state));
+app.get('/admin/login', (req, res) => {
+  if (req.session.user && req.session.user.isAdmin) return res.redirect('/admin');
+  res.render('admin-login', { title: 'Admin Login', error: null });
 });
 
-app.get('/auth/discord/callback', async (req, res, next) => {
-  try {
-    if (!discordConfigured()) return res.redirect('/');
-    const { code, state } = req.query;
-    if (!code || !state || state !== req.session.oauthState) {
-      return res.status(400).render('error', { title: 'خطأ', message: 'فشل التحقق من تسجيل الدخول (state mismatch).' });
-    }
-    delete req.session.oauthState;
-    const token = await exchangeCode(code);
-    const user = await getDiscordUser(token.access_token);
-    let member;
-    try {
-      member = await getGuildMember(token.access_token, user.id);
-    } catch (err) {
-      return res.status(403).render('error', {
-        title: 'تعذر التحقق',
-        message: 'تم تسجيل الدخول لكن تعذر التحقق من رتبتك في السيرفر. تأكد أن البوت داخل السيرفر أو أن صلاحيات OAuth صحيحة. التفاصيل: ' + err.message
-      });
-    }
-    const cfg = getConfig();
-    const canAccess = hasRole(member, cfg.discord.requiredRoleId) || hasRole(member, cfg.discord.adminRoleId);
-    const isAdmin = hasRole(member, cfg.discord.adminRoleId);
-    if (!canAccess) {
-      return res.status(403).render('error', { title: 'ممنوع', message: 'حسابك لا يملك الرتبة المطلوبة للدخول.' });
-    }
-    req.session.user = {
-      id: user.id,
-      username: user.global_name || user.username,
-      discriminator: user.discriminator,
-      avatar: avatarUrl(user),
-      isAdmin
-    };
-    res.redirect(isAdmin ? '/admin' : '/');
-  } catch (e) { next(e); }
+app.post('/admin/login', (req, res) => {
+  const password = String(req.body.password || '');
+  if (password && password === config.adminPassword) {
+    req.session.user = { id: 'admin', username: 'Admin', isAdmin: true, avatar: '' };
+    return res.redirect('/admin');
+  }
+  return res.status(401).render('admin-login', { title: 'Admin Login', error: '\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u063A\u0644\u0637.' });
 });
 
 app.post('/logout', (req, res) => {
@@ -230,7 +195,7 @@ app.get('/admin', requireAdmin, async (req, res, next) => {
     const members = sortMembers(membersRaw);
     const gallery = await all('SELECT * FROM gallery ORDER BY sort_order ASC, id DESC');
     const streams = await all('SELECT * FROM streams ORDER BY sort_order ASC, id DESC');
-    res.render('admin', { title: 'لوحة التحكم', members, gallery, streams, q: req.query });
+    res.render('admin', { title: '\u0644\u0648\u062D\u0629 \u0627\u0644\u0623\u062F\u0645\u0646', members, gallery, streams, q: req.query });
   } catch (e) { next(e); }
 });
 
@@ -247,7 +212,7 @@ app.post('/admin/settings', requireAdmin, async (req, res, next) => {
 app.post('/admin/members', requireAdmin, upload.single('image'), async (req, res, next) => {
   try {
     const { name, character_name, kick, discord, bio, sort_order, rank } = req.body;
-    if (!name || !character_name) return res.status(400).render('error', { title: 'خطأ', message: 'الاسم واسم الشخصية مطلوبان.' });
+    if (!name || !character_name) return res.status(400).render('error', { title: '\u062E\u0637\u0623', message: '\u0627\u0644\u0627\u0633\u0645 \u0648\u0627\u0633\u0645 \u0627\u0644\u0634\u062E\u0635\u064A\u0629 \u0645\u0637\u0644\u0648\u0628\u0627\u0646.' });
     const image = req.file ? `/public/uploads/${req.file.filename}` : (req.body.existing_image || '');
     const safeRank = ['leader','co-leader','manager','member'].includes(rank) ? rank : 'member';
     await run(
@@ -262,7 +227,7 @@ app.post('/admin/members/:id/edit', requireAdmin, upload.single('image'), async 
   try {
     const id = Number(req.params.id);
     const existing = await get('SELECT * FROM members WHERE id=?', [id]);
-    if (!existing) return res.status(404).render('error', { title: 'غير موجود', message: 'العضو غير موجود.' });
+    if (!existing) return res.status(404).render('error', { title: '\u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F', message: '\u0627\u0644\u0639\u0636\u0648 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F.' });
     let image = existing.image;
     if (req.file) {
       image = `/public/uploads/${req.file.filename}`;
@@ -295,7 +260,7 @@ app.post('/admin/members/:id/delete', requireAdmin, async (req, res, next) => {
 app.post('/admin/streams', requireAdmin, upload.single('image'), async (req, res, next) => {
   try {
     const { name, kick_username, sort_order } = req.body;
-    if (!name || !kick_username) return res.status(400).render('error', { title: 'خطأ', message: 'الاسم ويوزر الكيك مطلوبان.' });
+    if (!name || !kick_username) return res.status(400).render('error', { title: '\u062E\u0637\u0623', message: '\u0627\u0644\u0627\u0633\u0645 \u0648\u064A\u0648\u0632\u0631 \u0627\u0644\u0643\u064A\u0643 \u0645\u0637\u0644\u0648\u0628\u0627\u0646.' });
     const image = req.file ? `/public/uploads/${req.file.filename}` : '';
     await run(`INSERT INTO streams (name, kick_username, image, sort_order) VALUES (?,?,?,?)`,
       [name.trim(), kick_username.trim().replace(/^@/,''), image, Number(sort_order||0)]);
@@ -307,7 +272,7 @@ app.post('/admin/streams/:id/edit', requireAdmin, upload.single('image'), async 
   try {
     const id = Number(req.params.id);
     const existing = await get('SELECT * FROM streams WHERE id=?', [id]);
-    if (!existing) return res.status(404).render('error', { title: 'غير موجود', message: 'البث غير موجود.' });
+    if (!existing) return res.status(404).render('error', { title: '\u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F', message: '\u0627\u0644\u0628\u062B \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F.' });
     let image = existing.image;
     if (req.file) {
       image = `/public/uploads/${req.file.filename}`;
@@ -338,7 +303,7 @@ app.post('/admin/streams/:id/delete', requireAdmin, async (req, res, next) => {
 
 app.post('/admin/gallery', requireAdmin, upload.single('image'), async (req, res, next) => {
   try {
-    if (!req.file) return res.status(400).render('error', { title: 'خطأ', message: 'اختر صورة أولاً.' });
+    if (!req.file) return res.status(400).render('error', { title: '\u062E\u0637\u0623', message: '\u0627\u062E\u062A\u0631 \u0635\u0648\u0631\u0629 \u0623\u0648\u0644\u0627\u064B.' });
     const { title, sort_order } = req.body;
     await run(`INSERT INTO gallery (title, image, sort_order) VALUES (?,?,?)`,
       [(title||'').trim(), `/public/uploads/${req.file.filename}`, Number(sort_order||0)]);
@@ -351,7 +316,7 @@ app.post('/admin/gallery/:id/delete', requireAdmin, async (req, res, next) => {
     const id = Number(req.params.id);
     const existing = await get('SELECT * FROM gallery WHERE id=?', [id]);
     if (existing && existing.image && existing.image.startsWith('/public/uploads/')) {
-      const old = path.join(__dirname, existing.image.replace(/^\//,''));
+      const old = path.join(__dirname, existing.image.replace(/^\\/,''));
       if (fs.existsSync(old)) fs.unlinkSync(old);
     }
     await run('DELETE FROM gallery WHERE id=?', [id]);
@@ -362,7 +327,7 @@ app.post('/admin/gallery/:id/delete', requireAdmin, async (req, res, next) => {
 app.use((err, req, res, next) => {
   console.error(err);
   if (res.headersSent) return next(err);
-  res.status(500).render('error', { title: 'خطأ', message: err.message || 'حدث خطأ غير متوقع.' });
+  res.status(500).render('error', { title: '\u062E\u0637\u0623', message: err.message || '\u062D\u062F\u062B \u062E\u0637\u0623 \u063A\u064A\u0631 \u0645\u062A\u0648\u0642\u0639.' });
 });
 
 const ready = initDb().catch((err) => {

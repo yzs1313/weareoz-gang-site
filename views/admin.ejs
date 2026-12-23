@@ -5,15 +5,12 @@
     <div class="section-head row admin-head">
       <div>
         <p class="eyebrow">الإدارة</p>
-        <h2 class="section-title">لوحة <span class="accent">التحكم</span></h2>
-        <p class="section-desc">من هنا تقدر تعدل معلومات العصابة، تضيف أعضاء، وتضبط البثوث والصور.</p>
+        <h2 class="section-title">لوحة <span class="accent">الأدمن</span></h2>
+        <p class="section-desc">تحكم كامل بالموقع: الإعدادات، الأعضاء، البثوث، والصور.</p>
       </div>
       <div class="admin-user">
-        <img src="<%= user.avatar %>" class="user-avatar lg" alt="avatar" />
-        <div>
-          <div class="admin-user-name"><%= user.username %></div>
-          <div class="muted small-text">مسجل كأدمن</div>
-        </div>
+        <div class="admin-user-name">Admin</div>
+        <div class="muted small-text">مسجل دخول</div>
       </div>
     </div>
 
@@ -25,7 +22,7 @@
       <div class="panel">
         <div class="panel-head">
           <h3>إعدادات الموقع</h3>
-          <p>المعلومات اللي تظهر في الصفحة الرئيسية.</p>
+          <p>غيّر كل شي يظهر بالموقع من هنا.</p>
         </div>
         <form action="/admin/settings" method="post" class="form">
           <div class="form-row">
@@ -40,23 +37,25 @@
             <label>عنوان الهيرو
               <input type="text" name="hero_title" value="<%= settings.hero_title || '' %>" />
             </label>
-            <label>السطر تحت العنوان
-              <input type="text" name="hero_subtitle" value="<%= settings.hero_subtitle || '' %>" />
+            <label>اسم العالم/السيرفر
+              <input type="text" name="server_name" value="<%= settings.server_name || '' %>" placeholder="Outlaw" />
             </label>
           </div>
-          <label>اسم السيرفر
-            <input type="text" name="server_name" value="<%= settings.server_name || '' %>" />
-          </label>
+          <div class="form-row">
+            <label>السطر تحت العنوان (عربي)
+              <input type="text" name="hero_subtitle" value="<%= settings.hero_subtitle || '' %>" />
+            </label>
+            <label>السطر تحت العنوان (English)
+              <input type="text" name="hero_subtitle_en" dir="ltr" value="<%= settings.hero_subtitle_en || '' %>" />
+            </label>
+          </div>
           <label>نبذة عن العصابة (عربي)
             <textarea name="about" rows="4"><%= settings.about || '' %></textarea>
           </label>
           <label>About (English)
             <textarea name="about_en" rows="4" dir="ltr"><%= settings.about_en || '' %></textarea>
           </label>
-          <label>السطر تحت العنوان (English)
-            <input type="text" name="hero_subtitle_en" dir="ltr" value="<%= settings.hero_subtitle_en || '' %>" />
-          </label>
-          <label>رابط دعوة الدسكورد (اختياري)
+          <label>رابط التواصل/الدسكورد (اختياري)
             <input type="url" name="discord_invite" value="<%= settings.discord_invite || '' %>" placeholder="https://discord.gg/..." />
           </label>
           <button class="btn btn-primary" type="submit">حفظ الإعدادات</button>
@@ -66,7 +65,7 @@
       <div class="panel">
         <div class="panel-head">
           <h3>إضافة عضو</h3>
-          <p>أضف شخصية مع الصورة وحساب Kick.</p>
+          <p>أضف شخصية مع الصورة وحساب Kick والرتبة.</p>
         </div>
         <form action="/admin/members" method="post" enctype="multipart/form-data" class="form">
           <div class="form-row">
@@ -81,8 +80,8 @@
             <label>حساب Kick (يوزر فقط)
               <input type="text" name="kick" placeholder="مثال: username" />
             </label>
-            <label>حساب دسكورد (اختياري)
-              <input type="text" name="discord" placeholder="مثال: name#0000 أو username" />
+            <label>حساب تواصل (اختياري)
+              <input type="text" name="discord" placeholder="مثال: username" />
             </label>
           </div>
           <div class="form-row">
@@ -102,7 +101,7 @@
             <input type="file" name="image" accept="image/*" />
           </label>
           <label>نبذة قصيرة (اختياري)
-            <input type="text" name="bio" placeholder="مثال: القائد / shooter" />
+            <input type="text" name="bio" placeholder="مثال: القناص / shooter" />
           </label>
           <button class="btn btn-primary" type="submit">إضافة العضو</button>
         </form>
@@ -144,7 +143,7 @@
                     <label>Kick
                       <input type="text" name="kick" value="<%= m.kick || '' %>" />
                     </label>
-                    <label>Discord
+                    <label>حساب تواصل
                       <input type="text" name="discord" value="<%= m.discord || '' %>" />
                     </label>
                   </div>
@@ -221,7 +220,7 @@
               <details class="admin-member-item">
                 <summary class="admin-member-summary">
                   <div class="admin-member-left">
-                    <% if (s.image) { %><img src="<%= s.image %>" class="thumb" alt=""><% } else { %><div class="thumb placeholder-thumb">▶</div><% } %>
+                    <% if (s.image) { %><img src="<%= s.image %>" class="thumb" alt=""><% } else { %><div class="thumb placeholder-thumb">K</div><% } %>
                     <div>
                       <div class="admin-member-name"><%= s.name %></div>
                       <div class="muted small-text">kick.com/<%= s.kick_username %></div>
@@ -266,11 +265,11 @@
       <div class="panel">
         <div class="panel-head">
           <h3>إضافة صورة للمعرض</h3>
-          <p>انزل أفضل لقطات العصابة.</p>
+          <p>ارفع أفضل لقطات العصابة.</p>
         </div>
         <form action="/admin/gallery" method="post" enctype="multipart/form-data" class="form">
           <label>عنوان الصورة (اختياري)
-            <input type="text" name="title" placeholder="مثال: لقطة من الاكشن" />
+            <input type="text" name="title" placeholder="مثال: لقطة من الأكشن" />
           </label>
           <div class="form-row">
             <label>الترتيب
@@ -311,16 +310,13 @@
 
     <div class="panel" style="margin-top:24px;">
       <div class="panel-head">
-        <h3>ملاحظة مهمة بخصوص تسجيل الدخول</h3>
-        <p>عشان تسجيل دخول الدسكورد يشتغل، لازم تعبّي ملف <code>.env</code> بالقيم الصحيحة:</p>
+        <h3>إعدادات الدخول</h3>
+        <p>الدخول الآن بكلمة مرور (بدون دسكورد). غيّر كلمة المرور من <code>ADMIN_PASSWORD</code>.</p>
       </div>
       <ul class="notes-list">
-        <li><code>DISCORD_CLIENT_ID</code> و <code>DISCORD_CLIENT_SECRET</code> من Discord Developer Portal.</li>
-        <li><code>DISCORD_REDIRECT_URI</code> لازم يطابق اللي في البورتال (مثال: <code>http://localhost:4000/auth/discord/callback</code>).</li>
-        <li><code>DISCORD_GUILD_ID</code> = آيدي سيرفر الدسكورد.</li>
-        <li><code>DISCORD_REQUIRED_ROLE_ID</code> = الرتبة المطلوبة للدخول.</li>
-        <li><code>DISCORD_ADMIN_ROLE_ID</code> = رتبة الأدمن للوحة التحكم (لو نفسها خليها نفس القيمة).</li>
-        <li>يفضل تضيف بوت للسيرفر وتعطيه <code>DISCORD_BOT_TOKEN</code> عشان التحقق من الرتب يكون مضمون.</li>
+        <li>رابط دخول الأدمن: <code>/admin/login</code></li>
+        <li>على Vercel: غيّر <code>ADMIN_PASSWORD</code> من Environment Variables ثم أعد النشر.</li>
+        <li>أي إعداد نصي بالموقع (الاسم، النبذة، العنوان، روابط التواصل...) تقدر تغيّره من “إعدادات الموقع” فوق.</li>
       </ul>
     </div>
   </div>

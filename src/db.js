@@ -65,18 +65,20 @@ async function initDb() {
   const defaults = [
     ['gang_name', process.env.GANG_NAME || '#WeAreOz'],
     ['gang_tag', '#WeAreOz'],
-    ['about', 'عصابة #WeAreOz في سيرفر فايف إم. نخوض المتعة والهيبة بأسلوبنا الخاص ونثبت اسمنا في المدينة.'],
-    ['about_en', '#WeAreOz is a FiveM gang. We bring power, loyalty, and style to the city and make our name known.'],
+    ['about', '\u0639\u0635\u0627\u0628\u0629 #WeAreOz \u0641\u064A \u0639\u0627\u0644\u0645 \u0627\u0644\u0623\u0648\u062A \u0644\u0627\u0648. \u0646\u062E\u0648\u0636 \u0627\u0644\u0645\u062A\u0639\u0629 \u0648\u0627\u0644\u0647\u064A\u0628\u0629 \u0628\u0623\u0633\u0644\u0648\u0628\u0646\u0627 \u0627\u0644\u062E\u0627\u0635 \u0648\u0646\u062B\u0628\u062A \u0627\u0633\u0645\u0646\u0627 \u0641\u064A \u0627\u0644\u0645\u062F\u064A\u0646\u0629.'],
+    ['about_en', '#WeAreOz is an Outlaw gang. We bring power, loyalty, and style to the city and make our name known.'],
     ['hero_title', '#WeAreOz'],
     ['hero_subtitle', 'القوة • الولاء • الهيبة'],
     ['hero_subtitle_en', 'Power • Loyalty • Prestige'],
     ['discord_invite', ''],
-    ['server_name', 'FiveM Server']
+    ['server_name', 'Outlaw']
   ];
   for (const [key, value] of defaults) {
     await run('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)', [key, value]);
   }
   await run(`UPDATE settings SET value = REPLACE(value, 'OL-OZ', '#WeAreOz') WHERE key IN ('about', 'about_en', 'gang_name', 'gang_tag', 'hero_title') AND value LIKE '%OL-OZ%'`);
+  await run(`UPDATE settings SET value = REPLACE(value, '\u0641\u0627\u064A\u0641 \u0625\u0645', '\u0627\u0644\u0623\u0648\u062A \u0644\u0627\u0648') WHERE value LIKE '%\u0641\u0627\u064A\u0641 \u0625\u0645%'`);
+  await run(`UPDATE settings SET value = REPLACE(value, '\u0641\u0627\u064A\u0641 \u0625\u0645', '\u0627\u0644\u0623\u0648\u062A \u0644\u0627\u0648') WHERE value LIKE '%\u0641\u0627\u064A\u0641 \u0625\u0645%'`);
 }
 
 async function getSettings() {

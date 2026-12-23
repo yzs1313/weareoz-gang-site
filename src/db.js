@@ -77,8 +77,13 @@ async function initDb() {
     await run('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)', [key, value]);
   }
   await run(`UPDATE settings SET value = REPLACE(value, 'OL-OZ', '#WeAreOz') WHERE key IN ('about', 'about_en', 'gang_name', 'gang_tag', 'hero_title') AND value LIKE '%OL-OZ%'`);
-  await run(`UPDATE settings SET value = REPLACE(value, '\u0641\u0627\u064A\u0641 \u0625\u0645', '\u0627\u0644\u0623\u0648\u062A \u0644\u0627\u0648') WHERE value LIKE '%\u0641\u0627\u064A\u0641 \u0625\u0645%'`);
-  await run(`UPDATE settings SET value = REPLACE(value, '\u0641\u0627\u064A\u0641 \u0625\u0645', '\u0627\u0644\u0623\u0648\u062A \u0644\u0627\u0648') WHERE value LIKE '%\u0641\u0627\u064A\u0641 \u0625\u0645%'`);
+  const rows = await all('SELECT key, value FROM settings');
+  for (const r of rows) {
+    const oldVal = String(r.value || '');
+    let val = oldVal.replace(/FiveM/gi, 'Outlaw').replace(/فايف\s*[إا]م/g, 'الأوت لاو');
+    if (r.key === 'server_name' && (/FiveM|فايف|OL-OZ|Outlaw|الأوت لاو/i.test(oldVal) || !oldVal.trim())) val = 'Outlaw';
+    if (val !== oldVal) await setSetting(r.key, val);
+  }
 }
 
 async function getSettings() {

@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/public/css/style.css" />
 </head>
-<body>
+<body class="<%= (typeof live !== 'undefined' && live && live.length) ? 'has-live-alert' : '' %>">
   <div class="bg-glow bg-glow-1"></div>
   <div class="bg-glow bg-glow-2"></div>
   <header class="site-header">
@@ -23,17 +23,11 @@
         <a href="/#members"><%= t.nav_members %></a>
         <a href="/#streams"><%= t.nav_streams %></a>
         <a href="/#gallery"><%= t.nav_gallery %></a>
-        <% if (isAdmin) { %><a href="/admin" class="nav-admin"><%= t.nav_admin %></a><% } %>
+        <a href="/admin" class="nav-admin"><%= t.nav_admin %></a>
       </nav>
       <div class="nav-auth">
         <a class="lang-switch" href="/lang/<%= t.switchTo %>" title="Switch language"><%= t.switchLabel %></a>
-        <% if (isAdmin) { %>
-          <form action="/logout" method="post">
-            <button class="btn btn-ghost small" type="submit"><%= t.logout %></button>
-          </form>
-        <% } else { %>
-          <a class="btn btn-primary small" href="/admin/login"><%= t.login %></a>
-        <% } %>
+        <a class="btn btn-primary small" href="/admin"><%= t.nav_admin %></a>
       </div>
       <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="menu">
         <span class="menu-bar"></span><span class="menu-bar"></span><span class="menu-bar"></span>
@@ -44,8 +38,9 @@
       <a href="/#members"><%= t.nav_members %></a>
       <a href="/#streams"><%= t.nav_streams %></a>
       <a href="/#gallery"><%= t.nav_gallery %></a>
-      <% if (isAdmin) { %><a href="/admin"><%= t.nav_admin %></a><% } %>
+      <a href="/admin"><%= t.nav_admin %></a>
       <a href="/lang/<%= t.switchTo %>" class="mobile-lang"><%= t.switchLabel %></a>
     </div>
   </header>
+  <%- include('live-alert') %>
   <main>

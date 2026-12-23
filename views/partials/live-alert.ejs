@@ -1,0 +1,27 @@
+<%
+  const liveList = (typeof live !== 'undefined' && Array.isArray(live)) ? live : [];
+  const firstLive = liveList[0] || null;
+%>
+<div id="liveAlertMount"
+     data-live-now="<%= t.live_now %>"
+     data-live-watch="<%= t.live_watch %>"
+     data-live-viewers="<%= t.live_viewers %>"
+     data-live-more="<%= t.live_more %>"
+     data-live-streaming="<%= t.live_streaming %>">
+  <% if (firstLive) { %>
+    <div class="live-alert" role="status" aria-live="polite">
+      <div class="container live-alert-inner">
+        <div class="live-alert-tag"><span class="live-dot"></span> <%= t.live_now %></div>
+        <div class="live-alert-info">
+          <strong class="live-alert-name"><%= firstLive.name %></strong>
+          <span class="live-alert-text"><%= t.live_streaming %><% if (firstLive.title) { %> — <%= firstLive.title %><% } %></span>
+        </div>
+        <div class="live-alert-side">
+          <% if (liveList.length > 1) { %><span class="live-alert-count">+<%= liveList.length - 1 %> <%= t.live_more %></span><% } %>
+          <% if (firstLive.viewers) { %><span class="live-alert-viewers"><%= firstLive.viewers %> <%= t.live_viewers %></span><% } %>
+          <a class="live-alert-cta" href="<%= firstLive.url %>" target="_blank" rel="noopener"><%= t.live_watch %> ↗</a>
+        </div>
+      </div>
+    </div>
+  <% } %>
+</div>

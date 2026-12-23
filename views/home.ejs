@@ -130,8 +130,8 @@
       </div>
     <% } else { %>
       <div class="streams-grid">
-        <% streams.forEach(function(s) { %>
-          <a class="stream-card" href="https://kick.com/<%= s.kick_username.replace(/^@/,'') %>" target="_blank" rel="noopener">
+        <% streams.forEach(function(s) { const handle = s.kick_username.replace(/^@/,'').toLowerCase(); const isLiveNow = (typeof live !== 'undefined') && live.some(function(l){ return l.handle === handle; }); %>
+          <a class="stream-card<%= isLiveNow ? ' is-live' : '' %>" data-handle="<%= handle %>" href="https://kick.com/<%= s.kick_username.replace(/^@/,'') %>" target="_blank" rel="noopener">
             <div class="stream-media">
               <% if (s.image) { %>
                 <img src="<%= s.image %>" alt="<%= s.name %>" class="stream-image" loading="lazy" />
@@ -141,7 +141,8 @@
                 </div>
               <% } %>
               <div class="stream-overlay"></div>
-              <div class="stream-live-badge"><span class="live-dot"></span> KICK</div>
+              <div class="stream-live-badge">KICK</div>
+              <% if (isLiveNow) { %><div class="stream-now-badge"><span class="live-dot"></span> <%= t.live_now %></div><% } %>
             </div>
             <div class="stream-body">
               <div class="stream-meta">

@@ -59,7 +59,7 @@ const I18N = {
   ar: {
     lang: 'ar', dir: 'rtl', label: 'AR', switchTo: 'en', switchLabel: 'EN',
     nav_about: '\u0639\u0646 \u0627\u0644\u0639\u0635\u0627\u0628\u0629', nav_members: '\u0627\u0644\u0623\u0639\u0636\u0627\u0621', nav_streams: '\u0627\u0644\u0628\u062B\u0648\u062B', nav_gallery: '\u0623\u0641\u0636\u0644 \u0627\u0644\u0635\u0648\u0631', nav_admin: '\u0644\u0648\u062D\u0629 \u0627\u0644\u0623\u062F\u0645\u0646',
-    login: '\u062F\u062E\u0648\u0644 \u0628\u0627\u0644\u062F\u0623\u0633\u0643\u0648\u0631\u062F', logout: '\u062E\u0631\u0648\u062C',
+    login: '\u0644\u0648\u062D\u0629 \u0627\u0644\u0623\u062F\u0645\u0646', logout: '\u062E\u0631\u0648\u062C',
     hero_eyebrow: '\u2022 OUTLAW GANG \u2022', hero_members: '\u0627\u0644\u0623\u0639\u0636\u0627\u0621', hero_gallery: '\u0623\u0641\u0636\u0644 \u0627\u0644\u0635\u0648\u0631', hero_streams: '\u0627\u0644\u0628\u062B\u0648\u062B',
     scroll: '\u0627\u0633\u062D\u0628 \u0644\u0644\u0623\u0633\u0641\u0644',
     about_eyebrow: '\u0645\u0646 \u0646\u062D\u0646', about_title: '\u0639\u0646',
@@ -83,7 +83,7 @@ const I18N = {
   en: {
     lang: 'en', dir: 'ltr', label: 'EN', switchTo: 'ar', switchLabel: 'AR',
     nav_about: 'About', nav_members: 'Members', nav_streams: 'Streams', nav_gallery: 'Gallery', nav_admin: 'Admin',
-    login: 'Login with Discord', logout: 'Logout',
+    login: 'Admin Panel', logout: 'Logout',
     hero_eyebrow: '\u2022 OUTLAW GANG \u2022', hero_members: 'Members', hero_gallery: 'Shots', hero_streams: 'Streams',
     scroll: 'Scroll down',
     about_eyebrow: 'WHO WE ARE', about_title: 'About',

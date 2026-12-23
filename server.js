@@ -169,6 +169,17 @@ function sortMembers(list) {
     return (b.id||0) - (a.id||0);
   });
 }
+function groupMembersByRank(list) {
+  const groups = { leader: [], coleader: [], manager: [], member: [] };
+  for (const m of sortMembers(list)) {
+    const r = String(m.rank || 'member').toLowerCase();
+    if (r === 'leader') groups.leader.push(m);
+    else if (r === 'co-leader' || r === 'coleader') groups.coleader.push(m);
+    else if (r === 'manager') groups.manager.push(m);
+    else groups.member.push(m);
+  }
+  return groups;
+}
 
 app.get('/api/live', async (req, res, next) => {
   try {
@@ -187,7 +198,8 @@ app.get('/', async (req, res, next) => {
       getLiveStreams()
     ]);
     const members = sortMembers(membersRaw);
-    res.render('home', { title: res.locals.settings.gang_name || '#WeAreOz', members, gallery, streams, live });
+    const memberTree = groupMembersByRank(membersRaw);
+    res.render('home', { title: res.locals.settings.gang_name || '#WeAreOz', members, memberTree, gallery, streams, live });
   } catch (e) { next(e); }
 });
 

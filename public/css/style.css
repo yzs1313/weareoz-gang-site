@@ -397,6 +397,95 @@ code {
   grid-template-columns: repeat(4, 1fr);
   gap: 24px;
 }
+
+/* ========== Members hierarchy / network ========== */
+.org-chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 20px;
+}
+.org-tier { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.org-tier-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--purple-3);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.org-tier-line {
+  width: 46px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--purple));
+}
+.org-tier-line:last-child { transform: scaleX(-1); }
+.org-tier-leader .org-tier-label { color: #fff; font-size: 15px; }
+.org-connector {
+  position: relative;
+  width: 2px;
+  height: 44px;
+  background: linear-gradient(180deg, rgba(168,85,247,0.9), rgba(168,85,247,0.35));
+  box-shadow: 0 0 12px rgba(168,85,247,0.5);
+}
+.org-node {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--purple-3);
+  box-shadow: 0 0 14px var(--purple);
+}
+.org-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  width: 100%;
+  padding-top: 28px;
+}
+.org-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(168,85,247,0.75) 20%, rgba(168,85,247,0.75) 80%, transparent);
+}
+.org-branch { position: relative; width: min(280px, 100%); }
+.org-branch::before {
+  content: '';
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  width: 2px;
+  height: 28px;
+  background: rgba(168,85,247,0.65);
+}
+.org-branch::after {
+  content: '';
+  position: absolute;
+  top: -32px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--purple-3);
+  box-shadow: 0 0 12px var(--purple);
+}
+.org-card { width: 100%; }
+.org-tier-leader .org-card { border-color: rgba(168,85,247,0.65); box-shadow: 0 0 44px rgba(124,58,237,0.28); }
+.org-tier-leader .org-branch { width: min(320px, 100%); }
+.org-tier-member .org-row { gap: 18px; }
+.org-tier-member .org-branch { width: min(250px, 100%); }
 .member-card {
   background: var(--surface);
   border: 1px solid var(--line);

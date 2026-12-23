@@ -8,7 +8,8 @@ const SqliteStore = SqliteStoreFactory(session);
 const sqlite3 = require('sqlite3');
 const multer = require('multer');
 
-const { getConfig } = require('./src/config');
+const { getConfig, discordConfigured, missingDiscordKeys } = require('./src/config');
+const { makeAuthorizeUrl, exchangeCode, getDiscordUser, getGuildMember, hasRole, avatarUrl } = require('./src/discord');
 const { initDb, all, get, run, getSettings, setSetting } = require('./src/db');
 const { getLiveStreams } = require('./src/live');
 
@@ -58,6 +59,7 @@ const I18N = {
   ar: {
     lang: 'ar', dir: 'rtl', label: 'AR', switchTo: 'en', switchLabel: 'EN',
     nav_about: '\u0639\u0646 \u0627\u0644\u0639\u0635\u0627\u0628\u0629', nav_members: '\u0627\u0644\u0623\u0639\u0636\u0627\u0621', nav_streams: '\u0627\u0644\u0628\u062B\u0648\u062B', nav_gallery: '\u0623\u0641\u0636\u0644 \u0627\u0644\u0635\u0648\u0631', nav_admin: '\u0644\u0648\u062D\u0629 \u0627\u0644\u0623\u062F\u0645\u0646',
+    login: '\u062F\u062E\u0648\u0644 \u0628\u0627\u0644\u062F\u0623\u0633\u0643\u0648\u0631\u062F', logout: '\u062E\u0631\u0648\u062C',
     hero_eyebrow: '\u2022 OUTLAW GANG \u2022', hero_members: '\u0627\u0644\u0623\u0639\u0636\u0627\u0621', hero_gallery: '\u0623\u0641\u0636\u0644 \u0627\u0644\u0635\u0648\u0631', hero_streams: '\u0627\u0644\u0628\u062B\u0648\u062B',
     scroll: '\u0627\u0633\u062D\u0628 \u0644\u0644\u0623\u0633\u0641\u0644',
     about_eyebrow: '\u0645\u0646 \u0646\u062D\u0646', about_title: '\u0639\u0646',
@@ -81,6 +83,7 @@ const I18N = {
   en: {
     lang: 'en', dir: 'ltr', label: 'EN', switchTo: 'ar', switchLabel: 'AR',
     nav_about: 'About', nav_members: 'Members', nav_streams: 'Streams', nav_gallery: 'Gallery', nav_admin: 'Admin',
+    login: 'Login with Discord', logout: 'Logout',
     hero_eyebrow: '\u2022 OUTLAW GANG \u2022', hero_members: 'Members', hero_gallery: 'Shots', hero_streams: 'Streams',
     scroll: 'Scroll down',
     about_eyebrow: 'WHO WE ARE', about_title: 'About',
@@ -104,6 +107,9 @@ const I18N = {
 };
 
 function attachUser(req, res, next) {
+  res.locals.user = req.session.user || null;
+  res.locals.isAdmin = !!(req.session.user && req.session.user.isAdmin);
+  res.locals.discordConfigured = discordConfigured();
   const lang = req.session.lang === 'en' ? 'en' : 'ar';
   req.lang = lang;
   res.locals.lang = lang;
@@ -141,6 +147,11 @@ async function injectSettings(req, res, next) {
   } catch (e) { next(e); }
 }
 app.use(injectSettings);
+
+function requireAdmin(req, res, next) {
+  if (req.session.user && req.session.user.isAdmin) return next();
+  return res.redirect('/login');
+}
 
 function rankWeight(rank) {
   const r = String(rank || 'member').toLowerCase();
@@ -180,7 +191,62 @@ app.get('/', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-app.get('/admin', async (req, res, next) => {
+app.get('/login', (req, res) => {
+  if (!discordConfigured()) {
+    return res.status(400).render('error', {
+      title: '\u0627\u0644\u0625\u0639\u062F\u0627\u062F \u0645\u0637\u0644\u06488',
+      message: '\u0644\u0645 \u064A\u062A\u0645 \u0625\u0639\u062F\u0627\u062F Discord OAuth \u0628\u0639\u062F. \u0627\u0644\u0642\u064A\u0645 \u0627\u0644\u0646\u0627\u0642\u0635\u0629: ' + missingDiscordKeys().join(', ') + '. \u0628\u0639\u062F \u062A\u0639\u0628\u0626\u062A\u0647\u0627 \u0623\u0639\u062F \u0627\u0644\u0646\u0634\u0631/\u0627\u0644\u062A\u0634\u063A\u064A\u0644.'
+    });
+  }
+  const state = crypto.randomBytes(16).toString('hex');
+  req.session.oauthState = state;
+  res.redirect(makeAuthorizeUrl(state));
+});
+
+app.get('/auth/discord/callback', async (req, res, next) => {
+  try {
+    if (!discordConfigured()) return res.redirect('/');
+    const { code, state } = req.query;
+    if (!code || !state || state !== req.session.oauthState) {
+      return res.status(400).render('error', { title: '\u062E\u0637\u0623', message: '\u0641\u0634\u0644 \u0627\u0644\u062A\u062D\u0642\u0642 \u0645\u0646 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 (state mismatch).' });
+    }
+    delete req.session.oauthState;
+    const token = await exchangeCode(code);
+    const user = await getDiscordUser(token.access_token);
+    const cfg = getConfig();
+    let isAdmin = true;
+    if (cfg.discord.guildId) {
+      let member;
+      try {
+        member = await getGuildMember(token.access_token, user.id);
+      } catch (err) {
+        return res.status(403).render('error', {
+          title: '\u062A\u0639\u0630\u0631 \u0627\u0644\u062A\u062D\u0642\u0642',
+          message: '\u062A\u0645 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0644\u0643\u0646 \u062A\u0639\u0630\u0631 \u0627\u0644\u062A\u062D\u0642\u0642 \u0645\u0646 \u0631\u062A\u0628\u062A\u0643 \u0641\u064A \u0627\u0644\u0633\u064A\u0631\u0641\u0631. \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644: ' + err.message
+        });
+      }
+      const canAccess = hasRole(member, cfg.discord.requiredRoleId) || hasRole(member, cfg.discord.adminRoleId);
+      if (!canAccess) {
+        return res.status(403).render('error', { title: '\u0645\u0645\u0646\u0648\u0639', message: '\u062D\u0633\u0627\u0628\u0643 \u0644\u0627 \u064A\u0645\u0644\u0643 \u0627\u0644\u0631\u062A\u0628\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0644\u0644\u062F\u062E\u0648\u0644.' });
+      }
+      isAdmin = hasRole(member, cfg.discord.adminRoleId) || !cfg.discord.adminRoleId;
+    }
+    req.session.user = {
+      id: user.id,
+      username: user.global_name || user.username,
+      discriminator: user.discriminator,
+      avatar: avatarUrl(user),
+      isAdmin
+    };
+    res.redirect(isAdmin ? '/admin' : '/');
+  } catch (e) { next(e); }
+});
+
+app.post('/logout', (req, res) => {
+  req.session.destroy(() => res.redirect('/'));
+});
+
+app.get('/admin', requireAdmin, async (req, res, next) => {
   try {
     const membersRaw = await all('SELECT * FROM members ORDER BY sort_order ASC, id DESC');
     const members = sortMembers(membersRaw);
@@ -190,7 +256,7 @@ app.get('/admin', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-app.post('/admin/settings', async (req, res, next) => {
+app.post('/admin/settings', requireAdmin, async (req, res, next) => {
   try {
     const fields = ['gang_name','gang_tag','about','about_en','hero_title','hero_subtitle','hero_subtitle_en','discord_invite','server_name'];
     for (const f of fields) {
@@ -200,7 +266,7 @@ app.post('/admin/settings', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-app.post('/admin/members', upload.single('image'), async (req, res, next) => {
+app.post('/admin/members', requireAdmin, upload.single('image'), async (req, res, next) => {
   try {
     const { name, character_name, kick, discord, bio, sort_order, rank } = req.body;
     if (!name || !character_name) return res.status(400).render('error', { title: '\u062E\u0637\u0623', message: '\u0627\u0644\u0627\u0633\u0645 \u0648\u0627\u0633\u0645 \u0627\u0644\u0634\u062E\u0635\u064A\u0629 \u0645\u0637\u0644\u0648\u0628\u0627\u0646.' });
@@ -214,7 +280,7 @@ app.post('/admin/members', upload.single('image'), async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-app.post('/admin/members/:id/edit', upload.single('image'), async (req, res, next) => {
+app.post('/admin/members/:id/edit', requireAdmin, upload.single('image'), async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const existing = await get('SELECT * FROM members WHERE id=?', [id]);
@@ -235,7 +301,7 @@ app.post('/admin/members/:id/edit', upload.single('image'), async (req, res, nex
   } catch (e) { next(e); }
 });
 
-app.post('/admin/members/:id/delete', async (req, res, next) => {
+app.post('/admin/members/:id/delete', requireAdmin, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const existing = await get('SELECT * FROM members WHERE id=?', [id]);
@@ -248,7 +314,7 @@ app.post('/admin/members/:id/delete', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-app.post('/admin/streams', upload.single('image'), async (req, res, next) => {
+app.post('/admin/streams', requireAdmin, upload.single('image'), async (req, res, next) => {
   try {
     const { name, kick_username, sort_order } = req.body;
     if (!name || !kick_username) return res.status(400).render('error', { title: '\u062E\u0637\u0623', message: '\u0627\u0644\u0627\u0633\u0645 \u0648\u064A\u0648\u0632\u0631 \u0627\u0644\u0643\u064A\u0643 \u0645\u0637\u0644\u0648\u0628\u0627\u0646.' });
@@ -259,7 +325,7 @@ app.post('/admin/streams', upload.single('image'), async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-app.post('/admin/streams/:id/edit', upload.single('image'), async (req, res, next) => {
+app.post('/admin/streams/:id/edit', requireAdmin, upload.single('image'), async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const existing = await get('SELECT * FROM streams WHERE id=?', [id]);
@@ -279,7 +345,7 @@ app.post('/admin/streams/:id/edit', upload.single('image'), async (req, res, nex
   } catch (e) { next(e); }
 });
 
-app.post('/admin/streams/:id/delete', async (req, res, next) => {
+app.post('/admin/streams/:id/delete', requireAdmin, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const existing = await get('SELECT * FROM streams WHERE id=?', [id]);
@@ -292,7 +358,7 @@ app.post('/admin/streams/:id/delete', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-app.post('/admin/gallery', upload.single('image'), async (req, res, next) => {
+app.post('/admin/gallery', requireAdmin, upload.single('image'), async (req, res, next) => {
   try {
     if (!req.file) return res.status(400).render('error', { title: '\u062E\u0637\u0623', message: '\u0627\u062E\u062A\u0631 \u0635\u0648\u0631\u0629 \u0623\u0648\u0644\u0627\u064B.' });
     const { title, sort_order } = req.body;
@@ -302,7 +368,7 @@ app.post('/admin/gallery', upload.single('image'), async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-app.post('/admin/gallery/:id/delete', async (req, res, next) => {
+app.post('/admin/gallery/:id/delete', requireAdmin, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const existing = await get('SELECT * FROM gallery WHERE id=?', [id]);

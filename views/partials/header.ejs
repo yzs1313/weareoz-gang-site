@@ -23,11 +23,21 @@
         <a href="/#members"><%= t.nav_members %></a>
         <a href="/#streams"><%= t.nav_streams %></a>
         <a href="/#gallery"><%= t.nav_gallery %></a>
-        <a href="/admin" class="nav-admin"><%= t.nav_admin %></a>
+        <% if (isAdmin) { %><a href="/admin" class="nav-admin"><%= t.nav_admin %></a><% } %>
       </nav>
       <div class="nav-auth">
         <a class="lang-switch" href="/lang/<%= t.switchTo %>" title="Switch language"><%= t.switchLabel %></a>
-        <a class="btn btn-primary small" href="/admin"><%= t.nav_admin %></a>
+        <% if (isAdmin) { %>
+          <span class="user-pill">
+            <% if (user && user.avatar) { %><img src="<%= user.avatar %>" alt="" class="user-avatar" /><% } %>
+            <span class="user-name"><%= user ? user.username : 'Admin' %></span>
+          </span>
+          <form action="/logout" method="post">
+            <button class="btn btn-ghost small" type="submit"><%= t.logout %></button>
+          </form>
+        <% } else { %>
+          <a class="btn btn-primary small" href="/login"><%= t.login %></a>
+        <% } %>
       </div>
       <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="menu">
         <span class="menu-bar"></span><span class="menu-bar"></span><span class="menu-bar"></span>
@@ -38,8 +48,13 @@
       <a href="/#members"><%= t.nav_members %></a>
       <a href="/#streams"><%= t.nav_streams %></a>
       <a href="/#gallery"><%= t.nav_gallery %></a>
-      <a href="/admin"><%= t.nav_admin %></a>
-      <a href="/lang/<%= t.switchTo %>" class="mobile-lang"><%= t.switchLabel %></a>
+      <% if (isAdmin) { %>
+        <a href="/admin"><%= t.nav_admin %></a>
+        <a href="/lang/<%= t.switchTo %>" class="mobile-lang"><%= t.switchLabel %></a>
+      <% } else { %>
+        <a href="/login"><%= t.login %></a>
+        <a href="/lang/<%= t.switchTo %>" class="mobile-lang"><%= t.switchLabel %></a>
+      <% } %>
     </div>
   </header>
   <%- include('live-alert') %>

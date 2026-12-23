@@ -9,8 +9,11 @@
         <p class="section-desc">تحكم كامل بالموقع: الإعدادات، الأعضاء، البثوث، والصور.</p>
       </div>
       <div class="admin-user">
-        <div class="admin-user-name">Admin</div>
-        <div class="muted small-text">مسجل دخول</div>
+        <% if (user && user.avatar) { %><img src="<%= user.avatar %>" alt="" class="user-avatar lg" /><% } %>
+        <div>
+          <div class="admin-user-name"><%= user ? user.username : 'Admin' %></div>
+          <div class="muted small-text">مسجل دخول بالدسكورد</div>
+        </div>
       </div>
     </div>
 

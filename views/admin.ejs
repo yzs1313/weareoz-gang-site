@@ -83,11 +83,14 @@
             <label>حساب Kick (يوزر فقط)
               <input type="text" name="kick" placeholder="مثال: username" />
             </label>
-            <label>حساب تواصل (اختياري)
+            <label>يوزر/اسم دسكورد
               <input type="text" name="discord" placeholder="مثال: username" />
             </label>
           </div>
           <div class="form-row">
+            <label>آيدي دسكورد (لربط دخول العضو)
+              <input type="text" name="discord_id" dir="ltr" placeholder="123456789012345678" />
+            </label>
             <label>الرتبة
               <select name="rank">
                 <option value="leader">Leader (ليدر)</option>
@@ -96,13 +99,23 @@
                 <option value="member" selected>Member (ممبر)</option>
               </select>
             </label>
+          </div>
+          <div class="form-row">
+            <label>الموجة (Wave)
+              <input type="text" name="wave" placeholder="مثال: Wave 1" />
+            </label>
+            <label>اللبس (Outfit)
+              <input type="text" name="outfit" placeholder="مثال: Outfit 12 / بدلة سوداء" />
+            </label>
+          </div>
+          <div class="form-row">
             <label>الترتيب
               <input type="number" name="sort_order" value="0" />
             </label>
+            <label>صورة الشخصية
+              <input type="file" name="image" accept="image/*" />
+            </label>
           </div>
-          <label>صورة الشخصية
-            <input type="file" name="image" accept="image/*" />
-          </label>
           <label>نبذة قصيرة (اختياري)
             <input type="text" name="bio" placeholder="مثال: القناص / shooter" />
           </label>
@@ -146,11 +159,14 @@
                     <label>Kick
                       <input type="text" name="kick" value="<%= m.kick || '' %>" />
                     </label>
-                    <label>حساب تواصل
+                    <label>يوزر/اسم دسكورد
                       <input type="text" name="discord" value="<%= m.discord || '' %>" />
                     </label>
                   </div>
                   <div class="form-row">
+                    <label>آيدي دسكورد (لربط دخول العضو)
+                      <input type="text" name="discord_id" dir="ltr" value="<%= m.discord_id || '' %>" placeholder="123456789012345678" />
+                    </label>
                     <label>الرتبة
                       <select name="rank">
                         <option value="leader" <%= m.rank==='leader'?'selected':'' %>>Leader (ليدر)</option>
@@ -159,13 +175,23 @@
                         <option value="member" <%= (!m.rank||m.rank==='member')?'selected':'' %>>Member (ممبر)</option>
                       </select>
                     </label>
+                  </div>
+                  <div class="form-row">
+                    <label>الموجة (Wave)
+                      <input type="text" name="wave" value="<%= m.wave || '' %>" placeholder="Wave 1" />
+                    </label>
+                    <label>اللبس (Outfit)
+                      <input type="text" name="outfit" value="<%= m.outfit || '' %>" placeholder="Outfit 12" />
+                    </label>
+                  </div>
+                  <div class="form-row">
                     <label>الترتيب
                       <input type="number" name="sort_order" value="<%= m.sort_order || 0 %>" />
                     </label>
+                    <label>تغيير الصورة
+                      <input type="file" name="image" accept="image/*" />
+                    </label>
                   </div>
-                  <label>تغيير الصورة
-                    <input type="file" name="image" accept="image/*" />
-                  </label>
                   <label>نبذة
                     <input type="text" name="bio" value="<%= m.bio || '' %>" />
                   </label>

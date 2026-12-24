@@ -24,14 +24,17 @@
         <a href="/#streams"><%= t.nav_streams %></a>
         <a href="/#gallery"><%= t.nav_gallery %></a>
         <% if (isAdmin) { %><a href="/admin" class="nav-admin"><%= t.nav_admin %></a><% } %>
+        <% if (isMember) { %><a href="/me" class="nav-admin"><%= lang==='en'?'My Profile':'ملفي' %></a><% } %>
       </nav>
       <div class="nav-auth">
         <a class="lang-switch" href="/lang/<%= t.switchTo %>" title="Switch language"><%= t.switchLabel %></a>
-        <% if (isAdmin) { %>
+        <% if (user) { %>
           <span class="user-pill">
-            <% if (user && user.avatar) { %><img src="<%= user.avatar %>" alt="" class="user-avatar" /><% } %>
-            <span class="user-name"><%= user ? user.username : 'Admin' %></span>
+            <% if (user.avatar) { %><img src="<%= user.avatar %>" alt="" class="user-avatar" /><% } %>
+            <span class="user-name"><%= user.username %></span>
           </span>
+          <% if (isMember) { %><a class="btn btn-ghost small" href="/me"><%= lang==='en'?'My Profile':'ملفي' %></a><% } %>
+          <% if (isAdmin) { %><a class="btn btn-ghost small" href="/admin"><%= t.nav_admin %></a><% } %>
           <form action="/logout" method="post">
             <button class="btn btn-ghost small" type="submit"><%= t.logout %></button>
           </form>
@@ -48,13 +51,12 @@
       <a href="/#members"><%= t.nav_members %></a>
       <a href="/#streams"><%= t.nav_streams %></a>
       <a href="/#gallery"><%= t.nav_gallery %></a>
-      <% if (isAdmin) { %>
-        <a href="/admin"><%= t.nav_admin %></a>
-        <a href="/lang/<%= t.switchTo %>" class="mobile-lang"><%= t.switchLabel %></a>
-      <% } else { %>
-        <a href="/login"><%= t.login %></a>
-        <a href="/lang/<%= t.switchTo %>" class="mobile-lang"><%= t.switchLabel %></a>
+      <% if (isAdmin) { %><a href="/admin"><%= t.nav_admin %></a><% } %>
+      <% if (isMember) { %><a href="/me"><%= lang==='en'?'My Profile':'ملفي' %></a><% } %>
+      <% if (!user) { %><a href="/login"><%= t.login %></a><% } else { %>
+        <form action="/logout" method="post" style="padding:8px 0;"><button class="btn btn-ghost small" type="submit"><%= t.logout %></button></form>
       <% } %>
+      <a href="/lang/<%= t.switchTo %>" class="mobile-lang"><%= t.switchLabel %></a>
     </div>
   </header>
   <%- include('live-alert') %>

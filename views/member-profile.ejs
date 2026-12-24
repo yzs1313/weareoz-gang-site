@@ -1,0 +1,56 @@
+<%- include('partials/header') %>
+
+<section class="section admin-page">
+  <div class="container" style="max-width:980px;">
+    <div class="section-head row admin-head">
+      <div>
+        <p class="eyebrow">??? ???????</p>
+        <h2 class="section-title">??? <span class="accent">?????</span></h2>
+        <p class="section-desc">??? ???? ???????? ???? ?????? ?? ?????? (?????? ?????? ??????).</p>
+      </div>
+      <div class="admin-user">
+        <% if (user && user.avatar) { %><img src="<%= user.avatar %>" alt="" class="user-avatar lg" /><% } %>
+        <div>
+          <div class="admin-user-name"><%= user ? user.username : '' %></div>
+          <div class="muted small-text">???? ????</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-grid">
+      <div class="panel profile-card">
+        <div class="profile-hero">
+          <% if (member.image) { %>
+            <img src="<%= member.image %>" alt="<%= member.character_name %>" class="profile-avatar" />
+          <% } else { %>
+            <div class="profile-avatar profile-avatar-fallback"><%= (member.character_name||'?').charAt(0) %></div>
+          <% } %>
+          <div>
+            <p class="member-role"><%= rankLabel(member.rank).toUpperCase() %></p>
+            <h3 class="profile-name"><%= member.character_name %></h3>
+            <p class="muted"><%= member.name %></p>
+            <span class="rank-pill rank-pill-<%= rankClass(member.rank) %>"><%= rankLabel(member.rank) %></span>
+          </div>
+        </div>
+        <% if (member.bio) { %><p class="profile-bio"><%= member.bio %></p><% } %>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>???????</h3>
+          <p>??? ????????? ??????? ??????.</p>
+        </div>
+        <div class="profile-info">
+          <div class="profile-row"><span class="profile-key">?????? (Wave)</span><span class="profile-val"><%= member.wave || '? ?? ???? ??? ?' %></span></div>
+          <div class="profile-row"><span class="profile-key">????? (Outfit)</span><span class="profile-val"><%= member.outfit || '? ?? ???? ??? ?' %></span></div>
+          <div class="profile-row"><span class="profile-key">??????</span><span class="profile-val"><%= rankLabel(member.rank) %></span></div>
+          <div class="profile-row"><span class="profile-key">Kick</span><span class="profile-val"><%= member.kick ? ('@' + member.kick.replace(/^@/,'')) : '?' %></span></div>
+          <div class="profile-row"><span class="profile-key">Discord</span><span class="profile-val"><%= member.discord || (user ? user.username : '?') %></span></div>
+        </div>
+        <p class="muted small-text" style="margin-top:16px;">??? ????? ????? ?????? ?? ?????? ????? ?? ??????.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

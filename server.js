@@ -128,7 +128,7 @@ const I18N = {
 function attachUser(req, res, next) {
   res.locals.user = req.session.user || null;
   res.locals.isAdmin = !!(req.session.user && req.session.user.isAdmin);
-  res.locals.isMember = !!(req.session.user && req.session.user.memberId);
+  res.locals.isMember = !!(req.session.user && (req.session.user.memberId || req.session.user.isMemberRole));
   res.locals.discordConfigured = discordConfigured();
   const lang = req.session.lang === 'en' ? 'en' : 'ar';
   req.lang = lang;
@@ -171,12 +171,12 @@ app.use(injectSettings);
 
 function requireAdmin(req, res, next) {
   if (req.session.user && req.session.user.isAdmin) return next();
-  if (req.session.user && req.session.user.memberId) return res.redirect('/me');
+  if (req.session.user && (req.session.user.memberId || req.session.user.isMemberRole)) return res.redirect('/me');
   return res.redirect('/login');
 }
 
 function requireMember(req, res, next) {
-  if (req.session.user && (req.session.user.memberId || req.session.user.isAdmin)) return next();
+  if (req.session.user && (req.session.user.memberId || req.session.user.isMemberRole || req.session.user.isAdmin)) return next();
   return res.redirect('/login');
 }
 
@@ -267,6 +267,7 @@ app.get('/auth/discord/callback', async (req, res, next) => {
     const user = await getDiscordUser(token.access_token);
     const cfg = getConfig();
     let isAdmin = true;
+    let isMemberRole = true;
     let guildMember = null;
     if (cfg.discord.guildId) {
       try {
@@ -277,11 +278,12 @@ app.get('/auth/discord/callback', async (req, res, next) => {
           message: '\u062A\u0645 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0644\u0643\u0646 \u062A\u0639\u0630\u0631 \u0627\u0644\u062A\u062D\u0642\u0642 \u0645\u0646 \u0631\u062A\u0628\u062A\u0643 \u0641\u064A \u0627\u0644\u0633\u064A\u0631\u0641\u0631. \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644: ' + err.message
         });
       }
-      const canAccess = hasRole(guildMember, cfg.discord.requiredRoleId) || hasRole(guildMember, cfg.discord.adminRoleId);
-      if (!canAccess) {
+      console.log('OAuth login', user.id, 'roles=', (guildMember.roles || []).join(','), 'adminRole=', cfg.discord.adminRoleId, 'memberRole=', cfg.discord.requiredRoleId);
+      isAdmin = hasRole(guildMember, cfg.discord.adminRoleId) || !cfg.discord.adminRoleId;
+      isMemberRole = hasRole(guildMember, cfg.discord.requiredRoleId) || isAdmin;
+      if (!isMemberRole) {
         return res.status(403).render('error', { title: '\u0645\u0645\u0646\u0648\u0639', message: '\u062D\u0633\u0627\u0628\u0643 \u0644\u0627 \u064A\u0645\u0644\u0643 \u0627\u0644\u0631\u062A\u0628\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0644\u0644\u062F\u062E\u0648\u0644.' });
       }
-      isAdmin = hasRole(guildMember, cfg.discord.adminRoleId) || !cfg.discord.adminRoleId;
     }
     const members = await all('SELECT * FROM members');
     const profile = findMemberByDiscordUser(user, members);
@@ -295,14 +297,11 @@ app.get('/auth/discord/callback', async (req, res, next) => {
       discriminator: user.discriminator,
       avatar: avatarUrl(user),
       isAdmin,
+      isMemberRole,
       memberId: profile ? profile.id : null
     };
     if (isAdmin) return res.redirect('/admin');
-    if (profile) return res.redirect('/me');
-    return res.status(403).render('error', {
-      title: '\u062D\u0633\u0627\u0628\u0643 \u063A\u064A\u0631 \u0645\u0631\u062A\u0628\u0637',
-      message: '\u062A\u0645 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u062F\u0633\u0643\u0648\u0631\u062F\u060C \u0644\u0643\u0646 \u062D\u0633\u0627\u0628\u0643 \u063A\u064A\u0631 \u0645\u0631\u062A\u0628\u0637 \u0628\u0639\u0636\u0648 \u0641\u064A \u0627\u0644\u0645\u0648\u0642\u0639. \u0623\u0631\u0633\u0644 \u0622\u064A\u062F\u064A \u0627\u0644\u062F\u0633\u0643\u0648\u0631\u062F \u062D\u0642\u0643 \u0644\u0644\u0623\u062F\u0645\u0646 \u0639\u0634\u0627\u0646 \u064A\u0631\u0628\u0637\u0647: ' + user.id
-    });
+    return res.redirect('/me');
   } catch (e) { next(e); }
 });
 
@@ -312,13 +311,11 @@ app.post('/logout', (req, res) => {
 
 app.get('/me', requireMember, async (req, res, next) => {
   try {
-    if (!req.session.user.memberId) {
-      return res.status(404).render('error', { title: '\u063A\u064A\u0631 \u0645\u0631\u062A\u0628\u0637', message: '\u062D\u0633\u0627\u0628 \u0627\u0644\u0623\u062F\u0645\u0646 \u063A\u064A\u0631 \u0645\u0631\u062A\u0628\u0637 \u0628\u0639\u0636\u0648. \u0623\u0636\u0641 \u0622\u064A\u062F\u064A \u0627\u0644\u062F\u0633\u0643\u0648\u0631\u062F \u062D\u0642\u0643 \u0641\u064A \u0628\u0637\u0627\u0642\u0629 \u0627\u0644\u0639\u0636\u0648 \u0645\u0646 \u0644\u0648\u062D\u0629 \u0627\u0644\u0623\u062F\u0645\u0646.' });
-    }
-    const member = await get('SELECT * FROM members WHERE id=?', [req.session.user.memberId]);
-    if (!member) {
-      req.session.user.memberId = null;
-      return res.status(404).render('error', { title: '\u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F', message: '\u062D\u0633\u0627\u0628 \u0627\u0644\u0639\u0636\u0648 \u063A\u064A\u0631 \u0645\u0631\u062A\u0628\u0637. \u0642\u0644 \u0644\u0644\u0623\u062F\u0645\u0646 \u064A\u0636\u064A\u0641 \u0622\u064A\u062F\u064A \u0627\u0644\u062F\u0633\u0643\u0648\u0631\u062F \u062D\u0642\u0643.' });
+    const u = req.session.user;
+    let member = u.memberId ? await get('SELECT * FROM members WHERE id=?', [u.memberId]) : null;
+    if (!member && u.id) {
+      member = await get('SELECT * FROM members WHERE discord_id=?', [String(u.id)]) || null;
+      if (member) u.memberId = member.id;
     }
     res.render('member-profile', { title: '\u0645\u0644\u0641\u064A', member });
   } catch (e) { next(e); }

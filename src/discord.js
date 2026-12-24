@@ -48,21 +48,20 @@ async function getDiscordUser(accessToken) {
 
 async function getGuildMember(accessToken, userId) {
   const c = getConfig();
+  let oauthErr = '';
+  // Prefer the bot token: it always returns the full, authoritative role list.
+  if (c.discord.botToken && userId) {
+    const botRes = await fetch(`https://discord.com/api/guilds/${c.discord.guildId}/members/${userId}`, {
+      headers: { Authorization: `Bot ${c.discord.botToken}` }
+    });
+    if (botRes.ok) return botRes.json();
+    oauthErr = 'Bot member fetch failed: ' + (await botRes.text());
+  }
   const res = await fetch(`https://discord.com/api/users/@me/guilds/${c.discord.guildId}/member`, {
     headers: { Authorization: `Bearer ${accessToken}` }
   });
   if (res.ok) return res.json();
-
-  if (c.discord.botToken) {
-    const res2 = await fetch(`https://discord.com/api/guilds/${c.discord.guildId}/members/${userId}`, {
-      headers: { Authorization: `Bot ${c.discord.botToken}` }
-    });
-    if (res2.ok) return res2.json();
-    const t2 = await res2.text();
-    throw new Error('Bot member fetch failed: ' + t2);
-  }
-  const t = await res.text();
-  throw new Error('Member fetch failed: ' + t);
+  throw new Error(oauthErr || 'Member fetch failed: ' + (await res.text()));
 }
 
 function hasRole(member, roleId) {

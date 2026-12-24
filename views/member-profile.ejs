@@ -4,19 +4,20 @@
   <div class="container" style="max-width:980px;">
     <div class="section-head row admin-head">
       <div>
-        <p class="eyebrow">??? ???????</p>
-        <h2 class="section-title">??? <span class="accent">?????</span></h2>
-        <p class="section-desc">??? ???? ???????? ???? ?????? ?? ?????? (?????? ?????? ??????).</p>
+        <p class="eyebrow">#WeAreOz</p>
+        <h2 class="section-title">ملفي <span class="accent">الشخصي</span></h2>
+        <p class="section-desc">بيانات عضويتك في العصابة، الموجة واللبس اللي حطها لك الأدمن.</p>
       </div>
       <div class="admin-user">
         <% if (user && user.avatar) { %><img src="<%= user.avatar %>" alt="" class="user-avatar lg" /><% } %>
         <div>
           <div class="admin-user-name"><%= user ? user.username : '' %></div>
-          <div class="muted small-text">???? ????</div>
+          <div class="muted small-text">عضو مسجّل بالدسكورد</div>
         </div>
       </div>
     </div>
 
+    <% if (member) { %>
     <div class="profile-grid">
       <div class="panel profile-card">
         <div class="profile-hero">
@@ -37,19 +38,27 @@
 
       <div class="panel">
         <div class="panel-head">
-          <h3>???????</h3>
-          <p>??? ????????? ??????? ??????.</p>
+          <h3>بياناتي</h3>
+          <p>الموجة واللبس والرتبة الخاصة بك.</p>
         </div>
         <div class="profile-info">
-          <div class="profile-row"><span class="profile-key">?????? (Wave)</span><span class="profile-val"><%= member.wave || '? ?? ???? ??? ?' %></span></div>
-          <div class="profile-row"><span class="profile-key">????? (Outfit)</span><span class="profile-val"><%= member.outfit || '? ?? ???? ??? ?' %></span></div>
-          <div class="profile-row"><span class="profile-key">??????</span><span class="profile-val"><%= rankLabel(member.rank) %></span></div>
-          <div class="profile-row"><span class="profile-key">Kick</span><span class="profile-val"><%= member.kick ? ('@' + member.kick.replace(/^@/,'')) : '?' %></span></div>
-          <div class="profile-row"><span class="profile-key">Discord</span><span class="profile-val"><%= member.discord || (user ? user.username : '?') %></span></div>
+          <div class="profile-row"><span class="profile-key">الموجة (Wave)</span><span class="profile-val"><%= member.wave || 'لم يُحدد بعد' %></span></div>
+          <div class="profile-row"><span class="profile-key">اللبس (Outfit)</span><span class="profile-val"><%= member.outfit || 'لم يُحدد بعد' %></span></div>
+          <div class="profile-row"><span class="profile-key">الرتبة</span><span class="profile-val"><%= rankLabel(member.rank) %></span></div>
+          <div class="profile-row"><span class="profile-key">Kick</span><span class="profile-val"><%= member.kick ? ('@' + member.kick.replace(/^@/,'')) : '—' %></span></div>
+          <div class="profile-row"><span class="profile-key">Discord</span><span class="profile-val"><%= member.discord || (user ? user.username : '—') %></span></div>
         </div>
-        <p class="muted small-text" style="margin-top:16px;">??? ????? ????? ?????? ?? ?????? ????? ?? ??????.</p>
+        <p class="muted small-text" style="margin-top:16px;">يقدر الأدمن يعدّل هذه البيانات من لوحة الأدمن.</p>
       </div>
     </div>
+    <% } else { %>
+    <div class="panel" style="padding:32px;">
+      <h3 style="margin-bottom:12px;">حسابك مرتبط بالرتبة، لكن ما فيه بطاقة عضو مرتبطة بعد</h3>
+      <p class="muted">مرحباً <%= user ? user.username : '' %>، آيدي الدسكورد حقك: <strong dir="ltr"><%= user ? user.id : '' %></strong>.</p>
+      <p class="muted" style="margin-top:10px;">إذا أنت أدمن، تقدر تدخل لوحة الأدمن مباشرة وتضيف الأعضاء أو تربط حسابك ببطاقة عضو وتحط الموجة واللبس.</p>
+      <% if (isAdmin) { %><p style="margin-top:18px;"><a class="btn btn-primary" href="/admin">لوحة الأدمن</a></p><% } %>
+    </div>
+    <% } %>
   </div>
 </section>
 

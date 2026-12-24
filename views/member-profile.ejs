@@ -6,7 +6,7 @@
       <div>
         <p class="eyebrow">#WeAreOz</p>
         <h2 class="section-title">ملفي <span class="accent">الشخصي</span></h2>
-        <p class="section-desc">بيانات عضويتك في العصابة، الموجة واللبس اللي حطها لك الأدمن.</p>
+        <p class="section-desc">بيانات عضويتك في العصابة والرتبة الخاصة بك.</p>
       </div>
       <div class="admin-user">
         <% if (user && user.avatar) { %><img src="<%= user.avatar %>" alt="" class="user-avatar lg" /><% } %>
@@ -39,11 +39,9 @@
       <div class="panel">
         <div class="panel-head">
           <h3>بياناتي</h3>
-          <p>الموجة واللبس والرتبة الخاصة بك.</p>
+          <p>الرتبة وبيانات حسابك في العصابة.</p>
         </div>
         <div class="profile-info">
-          <div class="profile-row"><span class="profile-key">الموجة (Wave)</span><span class="profile-val"><%= member.wave || 'لم يُحدد بعد' %></span></div>
-          <div class="profile-row"><span class="profile-key">اللبس (Outfit)</span><span class="profile-val"><%= member.outfit || 'لم يُحدد بعد' %></span></div>
           <div class="profile-row"><span class="profile-key">الرتبة</span><span class="profile-val"><%= rankLabel(member.rank) %></span></div>
           <div class="profile-row"><span class="profile-key">Kick</span><span class="profile-val"><%= member.kick ? ('@' + member.kick.replace(/^@/,'')) : '—' %></span></div>
           <div class="profile-row"><span class="profile-key">Discord</span><span class="profile-val"><%= member.discord || (user ? user.username : '—') %></span></div>
@@ -55,7 +53,7 @@
     <div class="panel" style="padding:32px;">
       <h3 style="margin-bottom:12px;">حسابك مرتبط بالرتبة، لكن ما فيه بطاقة عضو مرتبطة بعد</h3>
       <p class="muted">مرحباً <%= user ? user.username : '' %>، آيدي الدسكورد حقك: <strong dir="ltr"><%= user ? user.id : '' %></strong>.</p>
-      <p class="muted" style="margin-top:10px;">إذا أنت أدمن، تقدر تدخل لوحة الأدمن مباشرة وتضيف الأعضاء أو تربط حسابك ببطاقة عضو وتحط الموجة واللبس.</p>
+      <p class="muted" style="margin-top:10px;">إذا أنت أدمن، تقدر تدخل لوحة الأدمن مباشرة وتضيف الأعضاء أو تربط حسابك ببطاقة عضو.</p>
       <% if (isAdmin) { %><p style="margin-top:18px;"><a class="btn btn-primary" href="/admin">لوحة الأدمن</a></p><% } %>
     </div>
     <% } %>

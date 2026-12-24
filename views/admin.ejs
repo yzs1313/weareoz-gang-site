@@ -101,14 +101,6 @@
             </label>
           </div>
           <div class="form-row">
-            <label>الموجة (Wave)
-              <input type="text" name="wave" placeholder="مثال: Wave 1" />
-            </label>
-            <label>اللبس (Outfit)
-              <input type="text" name="outfit" placeholder="مثال: Outfit 12 / بدلة سوداء" />
-            </label>
-          </div>
-          <div class="form-row">
             <label>الترتيب
               <input type="number" name="sort_order" value="0" />
             </label>
@@ -174,14 +166,6 @@
                         <option value="manager" <%= m.rank==='manager'?'selected':'' %>>Manager (منجر)</option>
                         <option value="member" <%= (!m.rank||m.rank==='member')?'selected':'' %>>Member (ممبر)</option>
                       </select>
-                    </label>
-                  </div>
-                  <div class="form-row">
-                    <label>الموجة (Wave)
-                      <input type="text" name="wave" value="<%= m.wave || '' %>" placeholder="Wave 1" />
-                    </label>
-                    <label>اللبس (Outfit)
-                      <input type="text" name="outfit" value="<%= m.outfit || '' %>" placeholder="Outfit 12" />
                     </label>
                   </div>
                   <div class="form-row">

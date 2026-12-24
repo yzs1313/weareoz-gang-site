@@ -103,8 +103,6 @@ async function initDb() {
     discord_id TEXT,
     image TEXT,
     bio TEXT,
-    wave TEXT,
-    outfit TEXT,
     rank TEXT DEFAULT 'member',
     sort_order INTEGER DEFAULT 0,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
@@ -112,8 +110,9 @@ async function initDb() {
   // migration for existing DBs
   try { await run("ALTER TABLE members ADD COLUMN rank TEXT DEFAULT 'member'"); } catch (e) { /* exists */ }
   try { await run("ALTER TABLE members ADD COLUMN discord_id TEXT"); } catch (e) { /* exists */ }
-  try { await run("ALTER TABLE members ADD COLUMN wave TEXT"); } catch (e) { /* exists */ }
-  try { await run("ALTER TABLE members ADD COLUMN outfit TEXT"); } catch (e) { /* exists */ }
+  for (const col of ['wave', 'outfit']) {
+    try { await run(`ALTER TABLE members DROP COLUMN ${col}`); } catch (e) { /* already removed */ }
+  }
 
   await run(`CREATE TABLE IF NOT EXISTS gallery (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

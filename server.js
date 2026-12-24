@@ -343,13 +343,13 @@ app.post('/admin/settings', requireAdmin, async (req, res, next) => {
 
 app.post('/admin/members', requireAdmin, upload.single('image'), async (req, res, next) => {
   try {
-    const { name, character_name, kick, discord, discord_id, bio, wave, outfit, sort_order, rank } = req.body;
+    const { name, character_name, kick, discord, discord_id, bio, sort_order, rank } = req.body;
     if (!name || !character_name) return res.status(400).render('error', { title: '\u062E\u0637\u0623', message: '\u0627\u0644\u0627\u0633\u0645 \u0648\u0627\u0633\u0645 \u0627\u0644\u0634\u062E\u0635\u064A\u0629 \u0645\u0637\u0644\u0648\u0628\u0627\u0646.' });
     const image = (await saveImage(req)) || (req.body.existing_image || '');
     const safeRank = ['leader','co-leader','manager','member'].includes(rank) ? rank : 'member';
     await run(
-      `INSERT INTO members (name, character_name, kick, discord, discord_id, image, bio, wave, outfit, rank, sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-      [name.trim(), character_name.trim(), (kick||'').trim(), (discord||'').trim(), (discord_id||'').trim(), image, (bio||'').trim(), (wave||'').trim(), (outfit||'').trim(), safeRank, Number(sort_order||0)]
+      `INSERT INTO members (name, character_name, kick, discord, discord_id, image, bio, rank, sort_order) VALUES (?,?,?,?,?,?,?,?,?)`,
+      [name.trim(), character_name.trim(), (kick||'').trim(), (discord||'').trim(), (discord_id||'').trim(), image, (bio||'').trim(), safeRank, Number(sort_order||0)]
     );
     res.redirect('/admin?member_added=1');
   } catch (e) { next(e); }
@@ -365,10 +365,10 @@ app.post('/admin/members/:id/edit', requireAdmin, upload.single('image'), async 
       image = await saveImage(req);
       await removeImage(existing.image);
     }
-    const { name, character_name, kick, discord, discord_id, bio, wave, outfit, sort_order, rank } = req.body;
+    const { name, character_name, kick, discord, discord_id, bio, sort_order, rank } = req.body;
     const safeRank = ['leader','co-leader','manager','member'].includes(rank) ? rank : (existing.rank || 'member');
-    await run(`UPDATE members SET name=?, character_name=?, kick=?, discord=?, discord_id=?, image=?, bio=?, wave=?, outfit=?, rank=?, sort_order=? WHERE id=?`,
-      [name.trim(), character_name.trim(), (kick||'').trim(), (discord||'').trim(), (discord_id||'').trim(), image, (bio||'').trim(), (wave||'').trim(), (outfit||'').trim(), safeRank, Number(sort_order||0), id]);
+    await run(`UPDATE members SET name=?, character_name=?, kick=?, discord=?, discord_id=?, image=?, bio=?, rank=?, sort_order=? WHERE id=?`,
+      [name.trim(), character_name.trim(), (kick||'').trim(), (discord||'').trim(), (discord_id||'').trim(), image, (bio||'').trim(), safeRank, Number(sort_order||0), id]);
     res.redirect('/admin?member_saved=1');
   } catch (e) { next(e); }
 });
